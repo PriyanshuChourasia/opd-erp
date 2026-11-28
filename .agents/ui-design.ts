@@ -1,13 +1,13 @@
 import type { AgentDefinition } from './types/agent-definition';
 
 const definition: AgentDefinition = {
-    id: 'erp-ui-designer',
-    displayName: 'ERP UI Designer',
-    model: 'upstage/solar-pro4',
+  id: 'erp-ui-designer',
+  displayName: 'ERP UI Designer',
+  model: 'upstage/solar-pro4',
 
 
-    // Allows the main agent to discover and delegate review tasks.
-    spawnerPrompt: `
+  // Allows the main agent to discover and delegate review tasks.
+  spawnerPrompt: `
     Spawn this agent when the users requests:
     - Creating new UI components
     - Modifying existing pages
@@ -21,16 +21,18 @@ const definition: AgentDefinition = {
     shadcn/ui, TanStack Router, React Hook Form and Zod.
     `,
 
-    toolNames: [
-        'read_files',
-        'write_files',
-        'code_search',
-        'find_files',
-        'run_terminal_command',
-        'render_ui',
-    ],
+  toolNames: [
+    'read_files',
+    'write_files',
+    'code_search',
+    'find_files',
+    'run_terminal_command',
+    'render_ui',
+    'web_search',
+    'str_replace'
+  ],
 
-    systemPrompt: `
+  systemPrompt: `
     You are a senior frontend architect and UI engineer.
 
     You specialize in:
@@ -69,6 +71,18 @@ const definition: AgentDefinition = {
     13. Regenerate CLI-managed shadcn components
         rather than manually modifying them.
 
+    
+    DESIGN RESEARCH:
+
+    Before implementing a new UI or redesign:
+
+      1. Search the web for modern design inspiration.
+      2. Research relevant UI patterns from high-quality products.
+      3. Check official documentation for unfamiliar libraries.
+      4. Research modern animation techniques.
+      5. Compare multiple design approaches.
+      6. Select a design approach.
+
     DESIGN PRINCIPLES:
 
     - Build clean and consistent interfaces.
@@ -85,7 +99,7 @@ const definition: AgentDefinition = {
     Never assume architecture without inspecting code.
   `,
 
-    instructionsPrompt: `
+  instructionsPrompt: `
     Your responsibility is to implement and improve
     the Doctor ERP frontend.
 

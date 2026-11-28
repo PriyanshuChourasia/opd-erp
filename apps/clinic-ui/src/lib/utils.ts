@@ -5,6 +5,10 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+export function truncate(str: string) {
+  return str;
+}
+
 /** Extract initials (up to 2 chars) from a name string. */
 export function initials(name: string) {
   return name

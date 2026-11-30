@@ -41,6 +41,10 @@ export function ShiftHeader({
   priorityAction,
   className,
 }: ShiftHeaderProps) {
+  function ws(userName: string | undefined) {
+    throw new Error("Function not implemented.");
+  }
+
   return (
     <Card className={cn("overflow-hidden", className)}>
       <CardContent className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">

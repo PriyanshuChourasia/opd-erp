@@ -1,51 +1,60 @@
 ---
 name: validation-and-input
-description: Validates request bodies, query strings, forms, uploads, and custom rules in Laravel for Rust. Use when defining input or query structs, validating requests, handling PATCH updates, or writing custom validation rules.
+description: Validates request bodies, query strings, forms, uploads, and custom rules in Laravel for Go. Use when defining input or query structs, validating requests, handling PATCH updates, or writing custom validation rules.
 ---
 
 # Validation & Typed Request Input
 
-Consult `<docs>/validation.md` and `<docs>/requests.md` (locate via `.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) for the full rule catalog, nested/list validation, custom messages, and custom rule APIs.
+Consult `<docs>/validation.md` and `<docs>/requests.md` (locate via `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh`) for the full rule catalog, nested/list validation, custom messages, and custom rule APIs.
 
 ## Core Rules & Footguns
 
-- Never use Axum's `Form<T>`, `Json<T>`, or `Query<T>` extractors—they skip Laravel's error handling and respond with plain text. Always use Laravel's `Valid<T>` (`#[laravel::input]`) for bodies and `Query<T>` (`#[laravel::query]`) for query strings.
-- Body input and query strings are strictly separated. `Valid<T>` and `request.parse()` read only the request body; `Query<T>` and `request.query()` read only the query string.
-- `Valid<T>` consumes the request body and must be the handler's last argument. If your handler needs both validated input and `Request`, take `ValidRequest<T>` as the last argument instead of both.
-- Every `#[laravel::input]` struct validated from a request must declare who may submit it via `#[validate(anyone)]`, `#[validate(authenticated)]`, or a `ValidatesRequest::authorize` hook—omitting it fails to compile.
-- Use parenthesized rule arguments in `#[validate(...)]` (e.g., `max_length(255)`, `min_value(1)`, `unique(Post::title)`, `exists(Post::id)`). You do not need type rules like `string` or `integer` because the Rust field types enforce them.
-- Attach `fills = Model` (`#[laravel::input(fills = Post)]`) when the form writes to a model so `create!(Post { ..form })` only fills declared fields and ignores any extra submitted fields.
-- Use `Option<T>` for nullable fields (empty text inputs are trimmed and converted to `null` by default middleware). Use `Sometimes<T>` for `PATCH` or partial-update forms where a missing field means "keep current value" and `null` means "clear it".
-- Use `laravel::numeric::Decimal` (never `f64`) for money and exact decimal values.
-- Mark filter/search structs with `#[laravel::query]` and extract them with `Query<T>`. Fields with fallbacks (`Option<T>`, `#[default]`, `#[default = value]`) are lenient—bad or blank query parameters fall back cleanly instead of failing the page.
-- Keep one-off custom rules in the handler file that uses them; place reusable `ValidationRule` implementations in `src/rules.rs` or `src/rules/`.
+- Always read request input through typed structs with `json` tags—there are no untyped `r.Input`, `r.String`, or `r.File` helpers.
+- Body input and query strings are strictly separated. `r.Validate[T]()` and `r.Bind[T]()` read only the request body; `r.Query[T]()` and `r.QueryInto(&filters)` read only the query string.
+- Define rules on a pointer receiver `func (f *StorePost) Rules() validation.Rules` using `validation.For(f, rule.Field(&f.Title, ...), ...)` so misspelled field names fail to compile. Use `model.Unique[models.Post]()` and `model.Exists[models.Post]()` for database checks.
+- You do not need type rules like `string` or `integer` because the Go field types enforce them automatically.
+- Pass the error returned by `r.Validate[T]()` directly to `web.Fail(err)`—Laravel redirects web and Inertia forms back with errors and returns a `422` JSON response to API clients.
+- Never validate directly into a model struct (`r.Validate[models.Post]()`); always validate into a dedicated input struct and copy the allowed fields into the model to prevent mass assignment.
+- Use pointer fields (`*string`) for nullable fields (empty text inputs are trimmed and converted to `null` by default middleware). Use `validation.Sometimes[T]` for `PATCH` or partial-update forms where a missing field means "keep current value" and `null` means "clear it".
+- Use `numeric.Decimal` (never `float64`) for money and exact decimal values.
+- Use `validation.Validate(ctx, &input)` when validating a struct outside an HTTP request (such as in an action, job, or command).
+- Keep one-off custom rules inline with `rule.Func(...)` or in the handler package; place reusable rules in `rules/`.
 
-```rust
-use laravel::model::create;
-use laravel::prelude::*;
+```go
+package posts
 
-use crate::models::Post;
+import (
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
 
-#[laravel::input(fills = Post)]
-#[validate(authenticated)]
-pub struct StorePost {
-    #[validate(required, max_length(255), unique(Post::title))]
-    pub title: String,
-    #[validate(required)]
-    pub body: String,
+	"app/models"
+)
+
+type StorePost struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
 }
 
-#[laravel::query]
-pub struct PostFilters {
-    pub search: Option<String>,
-    #[default = 1]
-    #[validate(min_value(1))]
-    pub page: u32,
+func (f *StorePost) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Title, rule.Required, rule.Max(255), model.Unique[models.Post]()),
+		rule.Field(&f.Body, rule.Required),
+	)
 }
 
-pub async fn store(Valid(form): Valid<StorePost>) -> laravel::Result<Redirect> {
-    let post = create!(Post { ..form }).await?;
+func Store(r *web.Request) *web.Response {
+	form, err := r.Validate[StorePost]()
+	if err != nil {
+		return web.Fail(err)
+	}
 
-    Ok(redirect!(show, &post))
+	post := models.Post{Title: form.Title, Body: form.Body}
+	if err := model.Create(r, &post); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("posts.show", "post", post.ID)
 }
 ```

@@ -1,71 +1,69 @@
 ---
 name: database-and-models
-description: Builds models, relationships, typed queries, migrations, schema changes, and factories in Laravel for Rust. Use when creating or modifying models under src/models/, writing migrations under database/migrations/, querying the database, or defining factories.
+description: Builds models, relationships, queries, migrations, schema changes, and factories in Laravel for Go. Use when creating or modifying models under models/, writing migrations under database/migrations/, querying the database, or defining factories.
 ---
 
 # Database, Models & Migrations
 
-Consult the installed framework docs (locate via `.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) for full API details: `models.md`, `model-relationships.md`, `migrations.md`, `schema.md`, `queries.md`, `pagination.md`, `factories.md`, and `database.md`.
+Consult the installed framework docs (locate via `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh`) for full API details: `models.md`, `model-relationships.md`, `migrations.md`, `schema.md`, `queries.md`, `pagination.md`, `factories.md`, and `database.md`.
 
 ## Models & Relationships
 
-- Annotate model structs with `#[model]`. The macro automatically derives `Clone`, `Debug`, and `Serialize`—do not derive them again yourself.
-- Mark columns that have database defaults with `#[default]` so `create!` lets you omit them and returns the database-assigned values. Wrap nullable columns in `Option<T>`.
-- Keep each model, its model-specific enums, its authorization policy, and its factory together in the same `src/models/<model>.rs` file—ordered top-down as model, then policy, then factory—and re-export them from `src/models/mod.rs`.
-- Filter and order with typed model columns (`Post::votes.gt(100) & Post::published_at.is_not_null()`, `Post::published_at.desc()`) so column names and types are checked at compile time.
-- Write records with `create!` and `update!`, using `#[laravel::input(fills = Post)]` fill structs for request data so untrusted fields can never be mass-assigned.
-- Relationships (`#[belongs_to]`, `#[has_many]`, `#[has_one]`, `#[belongs_to_many]`) are never lazy-loaded in Laravel for Rust. Eager load what you need with `.with(...)` (e.g., `.with((Post::user, Post::comments))`), or query them explicitly via `post.comments()`.
-- Use `with_count` instead of loading full relationships just to count them, chunk large datasets rather than loading everything into memory, and pair pagination with a deterministic `order_by` (adding a unique tie-breaker like `Post::id.desc()` when order matters).
+- Models are plain Go structs in `models/`—do not embed a base type. Add `json` tags on every field, use pointer fields (`*string`, `*time.Time`) for nullable columns, and add `db:",default"` for columns that have database defaults.
+- Keep each model, its model-specific enums, and its authorization abilities together in `models/<model>.go` (unless the project already uses a separate `policies/` package), ordered top-down as model, then policy functions. Keep model factories in `database/factories/`.
+- Pass a `context.Context` (`r` from handlers, `ctx` from jobs/actions, `client.Context()` from tests) to `model.Create`, `model.Save`, `model.Delete`, and to the methods that run a `model.Query[T]()` (such as `Get`). `model.Query[T]()` takes no context. Pass the request to `model.FromRoute[T]`—for example `model.FromRoute[models.Post](r, "post")` in a handler.
+- Declare relationships with `model` struct tags (`model:"belongs_to"`, `model:"has_many"`, `model:"has_one"`, `model:"belongs_to_many"`) and `json:"...,omitzero"` so unloaded relationships are omitted from JSON.
+- Relationships are never lazy-loaded in Laravel for Go. Eager load what you need with `.With("user", "comments")`, or query them explicitly with `model.Related`.
+- Use `WithCount` instead of loading full relationships just to count them, chunk large datasets rather than loading everything into memory, and pair pagination with a deterministic `OrderBy` (adding a unique tie-breaker like `id` when order matters).
 - Never interpolate untrusted input into raw SQL; bind parameters and allow-list any user-chosen sort columns.
 
-```rust
-// src/models/post.rs
-use laravel::model::{BelongsTo, HasMany, model};
-use laravel::time::Timestamp;
+```go
+// models/post.go
+package models
 
-use crate::models::{Comment, User};
+import "time"
 
-#[model]
-pub struct Post {
-    pub id: i64,
-    pub user_id: i64,
-    pub title: String,
-    #[default]
-    pub votes: i64,
-    pub published_at: Option<Timestamp>,
-    pub created_at: Timestamp,
-    pub updated_at: Timestamp,
+type Post struct {
+	ID          int64      `json:"id"`
+	UserID      int64      `json:"user_id"`
+	Title       string     `json:"title"`
+	Body        *string    `json:"body"`
+	Votes       int64      `json:"votes" db:",default"`
+	PublishedAt *time.Time `json:"published_at"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 
-    #[belongs_to]
-    pub user: BelongsTo<User>,
-    #[has_many]
-    pub comments: HasMany<Comment>,
+	User     *User     `json:"user,omitzero" model:"belongs_to"`
+	Comments []Comment `json:"comments,omitzero" model:"has_many"`
 }
 ```
 
 ## Migrations & Schema
 
-- Generate migrations with `laravel make:migration create_posts_table` (or `cargo run -- make:migration ...`). Migrations are Rust files in `database/migrations/` that compile into the binary via `build.rs`.
+- Generate migrations with `laravel make:migration create_posts_table` (or `go run . make:migration ...`), which writes the file in `database/migrations/` and registers it in `migrations.All` in `database/migrations/migrations.go`. If you write a migration by hand, add it to `migrations.All` yourself or it will never run.
 - Migrations are forward-only—there is no `down` function or rollback command. Never edit or rename a migration that has already run in a shared or production environment; write a new forward migration instead. During local development before deploy, you can edit an unshipped migration and rebuild with `laravel migrate:fresh`.
-- Accept `&mut AnyTransaction<'_>` by default so Laravel runs the migration inside a transaction. Accept `&AnyConnection` only when a statement cannot run in a transaction (such as a concurrent PostgreSQL index build or a batched backfill).
-- On MySQL and MariaDB, DDL statements commit implicitly—keep each table change in its own migration file if targeting MySQL.
-- Use the built-in macros for framework-managed tables rather than hand-writing their schemas: `laravel::cache::tables!()`, `laravel::feature::table!()`, `laravel::queue::tables!()`, `laravel::session::table!()`, and `laravel::workflow::tables!()`.
+- Laravel runs each migration inside a transaction carried by `ctx`—pass `ctx` to every `schema.*`, `db.*`, and `model.*` call. On MySQL and MariaDB, DDL statements commit implicitly, so keep each table change in its own migration file if targeting MySQL.
+- Use the built-in helpers directly in `migrations.All` for framework-managed tables instead of hand-writing their schemas: `cache.CreateTables`, `feature.CreateTable`, `queue.CreateTables`, `session.CreateTable`, and `workflow.CreateTables`.
 
-```rust
-// database/migrations/2026_10_27_143000_create_posts_table.rs
-use laravel::db::AnyTransaction;
+```go
+// database/migrations/2026_11_10_120000_create_posts_table.go
+package migrations
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
-    tx.schema()
-        .create("posts", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
-            table.string("title");
-            table.timestamp("published_at").nullable();
-            table.timestamps();
+import (
+	"context"
 
-            table.index(["user_id", "published_at"]);
-        })
-        .await
+	"go.laravel.com/schema"
+)
+
+func createPostsTable(ctx context.Context) error {
+	return schema.Create(ctx, "posts", func(table *schema.Blueprint) {
+		table.ID()
+		table.ForeignID("user_id").Constrained().CascadeOnDelete()
+		table.String("title")
+		table.Timestamp("published_at").Nullable()
+		table.Timestamps()
+
+		table.Index("user_id", "published_at")
+	})
 }
 ```

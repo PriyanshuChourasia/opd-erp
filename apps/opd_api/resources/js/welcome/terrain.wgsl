@@ -17,8 +17,8 @@ const SPEED = 0.55;
 const CAMERA_Y = 2.6;
 const PITCH = 0.2;
 const FOCAL = 1.6;
-const RED = vec3f(0.961, 0.188, 0.012);
-const EMBER = vec3f(0.55, 0.09, 0.03);
+const OLIVE = vec3f(0.42, 0.54, 0.17);
+const MOSS = vec3f(0.22, 0.30, 0.08);
 
 fn hash(p: vec2f) -> f32 {
   return fract(sin(dot(p, vec2f(127.1, 311.7))) * 43758.5453);
@@ -35,7 +35,6 @@ fn noise(p: vec2f) -> f32 {
   );
 }
 
-// Ridged fractal noise: sharp crests, soft valleys.
 fn ridges(p: vec2f) -> f32 {
   var sum = 0.0;
   var amplitude = 0.5;
@@ -61,6 +60,7 @@ struct VertexOut {
     vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(-1.0, 1.0),
     vec2f(-1.0, 1.0), vec2f(1.0, -1.0), vec2f(1.0, 1.0),
   );
+
   let corner = quad[vertex];
 
   let column = f32(instance % u32(params.columns));
@@ -72,12 +72,10 @@ struct VertexOut {
   let z = fract(((row + jitter.y) / params.rows * DEPTH - travel) / DEPTH) * DEPTH + NEAR;
   let ground = vec2f(x, z + travel);
 
-  // Low in the middle so the card sits in a valley, mountains toward the sides.
   let sides = smoothstep(1.5, 13.0, abs(x));
   let crest = ridges(ground * 0.16);
   let y = (crest * (0.7 + sides * 4.6) + sides * 1.6) * params.intro;
 
-  // Camera at (0, CAMERA_Y, 0), looking down +z and pitched toward the ground.
   let relative = vec3f(x, y - CAMERA_Y, z);
   let depth = relative.z * cos(PITCH) - relative.y * sin(PITCH);
   let up = relative.y * cos(PITCH) + relative.z * sin(PITCH);
@@ -89,7 +87,7 @@ struct VertexOut {
 
   var out: VertexOut;
   out.local = corner;
-  out.color = mix(EMBER, RED, smoothstep(0.2, 0.7, height));
+  out.color = mix(MOSS, OLIVE, smoothstep(0.2, 0.7, height));
   out.alpha = far * near * (0.45 + height * 0.55) * params.intro;
 
   let size = clamp(11.0 / depth, 0.9, 3.6) * params.pixelRatio;
@@ -99,6 +97,7 @@ struct VertexOut {
   if (depth <= 0.1) {
     out.position = vec4f(2.0, 2.0, 0.0, 1.0);
   }
+
   return out;
 }
 

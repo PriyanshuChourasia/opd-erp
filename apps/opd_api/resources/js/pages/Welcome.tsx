@@ -7,7 +7,7 @@ interface Props {
     laravelVersion: string;
 }
 
-const docs = 'https://laravel.com/rust/docs';
+const docs = 'https://laravel.com/go/docs';
 
 export default function Welcome({ laravelVersion }: Props) {
     return (
@@ -19,7 +19,7 @@ export default function Welcome({ laravelVersion }: Props) {
                     <img
                         src={laravel}
                         alt="Laravel"
-                        title={`Laravel for Rust v${laravelVersion}`}
+                        title={`Laravel for Go v${laravelVersion}`}
                         className="h-6 w-auto opacity-65"
                     />
                     <a

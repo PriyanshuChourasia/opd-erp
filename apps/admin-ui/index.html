@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" suppressHydrationWarning>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0c10" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Admin · Control plane</title>
+    <meta
+      name="description"
+      content="Administrative control plane for authentication, users, roles, documents and storage."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Admin · Control plane" />
+    <meta
+      property="og:description"
+      content="A modern administrative interface for users, access control and document operations."
+    />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("admin-ui.theme") || "system";
+          var dark =
+            stored === "dark" ||
+            (stored === "system" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        } catch (_) {
+          /* Theme preference is optional. */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,86 @@
+import type { ActivityItem } from "@/features/dashboard/types";
+
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+
+export const seedActivity: ActivityItem[] = [
+  {
+    id: "act_001",
+    actor: "Maya Chen",
+    action: "invited",
+    target: "Ravi Kapoor",
+    occurredAt: hoursAgo(2),
+    kind: "user",
+  },
+  {
+    id: "act_002",
+    actor: "Elena Rossi",
+    action: "updated permissions for",
+    target: "Operations Lead",
+    occurredAt: hoursAgo(4),
+    kind: "role",
+  },
+  {
+    id: "act_003",
+    actor: "Grace Liu",
+    action: "uploaded",
+    target: "SOC 2 evidence index.xlsx",
+    occurredAt: hoursAgo(6),
+    kind: "document",
+  },
+  {
+    id: "act_004",
+    actor: "Noah Williams",
+    action: "reviewed",
+    target: "Access control policy 2026.pdf",
+    occurredAt: hoursAgo(8),
+    kind: "security",
+  },
+  {
+    id: "act_005",
+    actor: "Sofia Alvarez",
+    action: "suspended",
+    target: "Tom Becker",
+    occurredAt: hoursAgo(26),
+    kind: "user",
+  },
+  {
+    id: "act_006",
+    actor: "Maya Chen",
+    action: "changed",
+    target: "session timeout policy",
+    occurredAt: hoursAgo(30),
+    kind: "settings",
+  },
+  {
+    id: "act_007",
+    actor: "Marcus Johnson",
+    action: "uploaded",
+    target: "Incident response runbook.pdf",
+    occurredAt: hoursAgo(38),
+    kind: "document",
+  },
+  {
+    id: "act_008",
+    actor: "Priya Shah",
+    action: "joined the workspace",
+    target: "Contributor",
+    occurredAt: hoursAgo(44),
+    kind: "user",
+  },
+  {
+    id: "act_009",
+    actor: "Yuki Tanaka",
+    action: "updated",
+    target: "storage retention window",
+    occurredAt: hoursAgo(52),
+    kind: "storage",
+  },
+  {
+    id: "act_010",
+    actor: "Aisha Rahman",
+    action: "reviewed",
+    target: "quarterly permission matrix",
+    occurredAt: hoursAgo(72),
+    kind: "security",
+  },
+];

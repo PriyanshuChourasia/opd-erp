@@ -1,0 +1,394 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Sonoscan design system.
+ *
+ * Deep ink teal carries clinical authority; warm paper keeps a hospital site
+ * human rather than clinical-cold; copper is the single accent used for
+ * editorial marks, rules and calls to attention. The type pairing is Manrope
+ * for working text and Newsreader for display copy, echoing the reference
+ * site's serif-led identity without copying its layout.
+ */
+@theme {
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader Variable", "Newsreader", ui-serif, Georgia, serif;
+
+  /* Brand ramp — deep teal, tuned for large dark surfaces */
+  --color-brand-950: #071f26;
+  --color-brand-900: #0a2c33;
+  --color-brand-800: #0d3941;
+  --color-brand-700: #104a52;
+  --color-brand-600: #14615f;
+  --color-brand-500: #1a7b76;
+  --color-brand-400: #329a90;
+  --color-brand-300: #69bdb0;
+  --color-brand-200: #a5d9cd;
+  --color-brand-100: #d3ece4;
+  --color-brand-50: #e9f5f0;
+  --color-brand-25: #f3faf6;
+
+  /* Accent ramps */
+  --color-mint-600: #1e7d5e;
+  --color-mint-500: #2f9b74;
+  --color-mint-400: #61bd95;
+  --color-mint-200: #b9e7d1;
+  --color-mint-100: #dcf4e7;
+
+  --color-sky-600: #2c638f;
+  --color-sky-500: #3d7eab;
+  --color-sky-100: #e3eef5;
+
+  /* Warm editorial neutrals */
+  --color-paper: #f7f4ed;
+  --color-paper-deep: #efe8da;
+  --color-clay: #b5653f;
+  --color-clay-deep: #8f4c2d;
+  --color-clay-soft: #edd9ca;
+  --color-line: #ddd4c5;
+  --color-ink: #0a2c33;
+  --color-ink-soft: #3f5a5e;
+
+  /* Semantic */
+  --color-background: #f7f4ed;
+  --color-foreground: #0a2c33;
+  --color-card: #fffdf8;
+  --color-card-foreground: #0a2c33;
+  --color-popover: #fffdf8;
+  --color-popover-foreground: #0a2c33;
+  --color-primary: #0d3941;
+  --color-primary-foreground: #f7f4ed;
+  --color-secondary: #e8f0e9;
+  --color-secondary-foreground: #103a3d;
+  --color-muted: #f0ebe0;
+  --color-muted-foreground: #5c6f6e;
+  --color-accent: #e9d6c8;
+  --color-accent-foreground: #5c3320;
+  --color-destructive: #a93b45;
+  --color-destructive-foreground: #fffdf8;
+  --color-border: #ddd4c5;
+  --color-input: #d5cbbb;
+  --color-ring: #b5653f;
+  --color-surface: #f2ede3;
+  --color-surface-strong: #e7dfd1;
+
+  /* Shape */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+  --radius-4xl: 2.25rem;
+
+  /* Elevation — warm, soft, never glossy */
+  --shadow-card: 0 1px 2px rgba(10, 44, 51, 0.04), 0 20px 40px -34px rgba(10, 44, 51, 0.42);
+  --shadow-lift: 0 2px 4px -2px rgba(10, 44, 51, 0.06), 0 30px 60px -38px rgba(10, 44, 51, 0.5);
+  --shadow-float: 0 40px 90px -52px rgba(7, 31, 38, 0.62);
+
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" on;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-clay-soft);
+    color: var(--color-brand-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* One gutter for every section so editorial columns line up. */
+  .shell {
+    width: 100%;
+    max-width: 86rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 40rem) {
+    .shell {
+      padding-inline: 2.25rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .shell {
+      padding-inline: 3.5rem;
+    }
+  }
+
+  .section {
+    padding-block: 4rem;
+  }
+
+  @media (min-width: 48rem) {
+    .section {
+      padding-block: 5.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .section {
+      padding-block: 7rem;
+    }
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 450;
+    letter-spacing: -0.028em;
+    font-optical-sizing: auto;
+  }
+
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" on;
+  }
+
+  /* Signature "scan" motif, calmer and warmer than a generic radial glow. */
+  .scan-rings {
+    background-image: radial-gradient(
+        circle at 72% 38%,
+        transparent 0 22%,
+        rgba(211, 236, 228, 0.13) 22% 22.35%,
+        transparent 22.35% 36%,
+        rgba(211, 236, 228, 0.1) 36% 36.3%,
+        transparent 36.3% 52%,
+        rgba(211, 236, 228, 0.08) 52% 52.25%,
+        transparent 52% 70%
+      ),
+      radial-gradient(circle at 88% 6%, rgba(181, 101, 63, 0.16), transparent 42%),
+      radial-gradient(circle at 2% 96%, rgba(26, 123, 118, 0.28), transparent 54%);
+  }
+
+  .grain {
+    background-image: radial-gradient(rgba(10, 44, 51, 0.05) 0.5px, transparent 0.5px);
+    background-size: 5px 5px;
+  }
+
+  .paper-texture {
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(181, 101, 63, 0.075), transparent 34%),
+      radial-gradient(circle at 92% 86%, rgba(26, 123, 118, 0.08), transparent 40%);
+  }
+
+  .hairline {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .rule-clay {
+    height: 1px;
+    width: 2.75rem;
+    background: var(--color-clay);
+  }
+
+  /* Editorial numbered label used beside section headings. */
+  .index-mark {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-style: italic;
+    color: var(--color-clay);
+  }
+
+  .card-cream {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 1.5rem;
+  }
+
+  .hover-lift {
+    transition:
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 300ms ease;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition: background-size 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  .image-zoom img {
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .image-zoom:hover img {
+    transform: scale(1.035);
+  }
+
+  /* Scroll reveal: content stays visible without JS via the reduced-motion fallback. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .page-enter {
+    animation: page-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-media {
+    animation: slow-zoom 14s ease-out both;
+  }
+
+  .float-slow {
+    animation: float-y 7s ease-in-out infinite;
+  }
+
+  .float-slower {
+    animation: float-y 9s ease-in-out 1.2s infinite;
+  }
+
+  .ticker {
+    mask-image: linear-gradient(to right, transparent, black 3.5%, black 96.5%, transparent);
+  }
+
+  .ticker-track {
+    animation: ticker 38s linear infinite;
+  }
+
+  .ticker:hover .ticker-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    .page-enter,
+    .hero-media,
+    .float-slow,
+    .float-slower,
+    .ticker-track {
+      animation: none;
+    }
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes slow-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

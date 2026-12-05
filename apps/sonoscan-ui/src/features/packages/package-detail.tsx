@@ -73,8 +73,8 @@ export function PackageDetail({ packageId }: { packageId: string }) {
 
   return (
     <div className="bg-background">
-      <div className="border-b border-border bg-surface">
-        <div className="shell flex flex-col gap-4 py-10 sm:py-14">
+      <div className="paper-texture relative border-b border-line bg-paper">
+        <div className="shell flex flex-col gap-4 py-12 sm:py-16">
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-2 text-[0.6875rem] text-muted-foreground"
@@ -96,7 +96,7 @@ export function PackageDetail({ packageId }: { packageId: string }) {
               </Badge>
             ))}
           </div>
-          <h1 className="display max-w-3xl text-[2rem] leading-[1.06] text-ink sm:text-[2.75rem]">
+          <h1 className="display max-w-4xl text-[2.4rem] leading-[1] text-ink sm:text-[3.2rem]">
             {item.name}
           </h1>
           <p className="text-sm font-medium text-brand-500">{item.tagline}</p>

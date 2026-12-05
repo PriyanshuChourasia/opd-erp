@@ -13,16 +13,15 @@ import { Button } from "@/components/ui/button";
 export function NotFoundPage() {
   return (
     <div className="shell flex flex-col items-center gap-5 py-24 text-center sm:py-32">
-      <span className="grid size-14 place-items-center rounded-full bg-brand-25 text-brand-500 ring-1 ring-brand-100">
+      <span className="grid size-14 place-items-center rounded-full border border-line bg-card text-clay">
         <Compass className="size-6" aria-hidden />
       </span>
-      <p className="eyebrow text-brand-400">404 · page not found</p>
+      <p className="eyebrow text-clay">404 · page not found</p>
       <h1 className="display max-w-xl text-[2rem] leading-tight text-ink sm:text-[2.75rem]">
-        This page is not part of the <span className="text-brand-500 italic">scan</span>.
+        This page is not part of the <span className="text-clay italic">hospital</span>.
       </h1>
       <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-        The link may be out of date, or the page may still be in design. Try the test catalogue or
-        the homepage.
+        The link may be out of date. Try the homepage, our doctors, or the diagnostic catalogue.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Button asChild>

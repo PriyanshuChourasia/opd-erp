@@ -276,7 +276,7 @@ export function BookingDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle className="display text-2xl">Book a test or package</DialogTitle>
+          <DialogTitle className="display text-2xl">Book a visit</DialogTitle>
           <DialogDescription>
             Share a few details and the Sonoscan team would call to confirm. This prototype does not
             schedule real appointments.

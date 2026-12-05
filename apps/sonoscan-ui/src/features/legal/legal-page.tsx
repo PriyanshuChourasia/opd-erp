@@ -22,7 +22,7 @@ const CONTENT: Record<LegalPageProps["kind"], { title: string; updated: string; 
       {
         title: "1. This is a prototype policy",
         paragraphs: [
-          "Sonoscan is a design prototype. This policy is placeholder copy included so the footer links resolve, and it does not describe a real data-processing practice.",
+          "This is a prototype build of the Sonoscan hospital website. This policy is placeholder copy included so the footer links resolve, and it does not describe a real data-processing practice.",
           "No personal data is collected, stored, transmitted or shared by this build. Forms simulate a submission in the browser and send nothing to a server.",
         ],
       },
@@ -49,8 +49,8 @@ const CONTENT: Record<LegalPageProps["kind"], { title: string; updated: string; 
       {
         title: "1. Prototype terms",
         paragraphs: [
-          "Sonoscan is a frontend prototype. Nothing on this site is an offer of diagnostic services, a quotation, a medical opinion or a booking confirmation.",
-          "Prices, package contents, turnaround windows, locations and support numbers shown anywhere in this build are sample data.",
+          "This website is a frontend prototype of Sonoscan Hospital. Nothing on this site is an offer of diagnostic services, a quotation, a medical opinion or a booking confirmation.",
+          "Catalogue prices, package contents, turnaround windows and sample centre records are sample data. Hospital identity and contact details are taken from the public Sonoscan website.",
         ],
       },
       {

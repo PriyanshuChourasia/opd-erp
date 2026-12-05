@@ -1,5 +1,8 @@
 export type NavPath =
   | "/"
+  | "/about"
+  | "/specialities"
+  | "/doctors"
   | "/tests"
   | "/packages"
   | "/health-conditions"
@@ -7,7 +10,6 @@ export type NavPath =
   | "/home-collection"
   | "/upload-prescription"
   | "/reports"
-  | "/about"
   | "/contact"
   | "/privacy"
   | "/terms";
@@ -18,75 +20,70 @@ export interface NavItem {
   description?: string;
 }
 
-/** Primary header navigation. */
+/** Primary hospital navigation. */
 export const PRIMARY_NAV: NavItem[] = [
   { label: "Home", to: "/" },
-  { label: "Tests", to: "/tests" },
-  { label: "Health packages", to: "/packages" },
-  { label: "Health conditions", to: "/health-conditions" },
-  { label: "Find a centre", to: "/centres" },
   { label: "About", to: "/about" },
+  { label: "Specialities", to: "/specialities" },
+  { label: "Doctors", to: "/doctors" },
+  { label: "Diagnostics", to: "/tests" },
   { label: "Contact", to: "/contact" },
 ];
 
-/** Extra destinations shown under "More" on desktop and in the mobile drawer. */
+/** Diagnostics destinations shown in the header dropdown and mobile drawer. */
+export const DIAGNOSTICS_NAV: NavItem[] = [
+  { label: "Test catalogue", to: "/tests", description: "Browse sample diagnostic panels" },
+  { label: "Health packages", to: "/packages", description: "Grouped panels for a fuller picture" },
+  { label: "Health conditions", to: "/health-conditions", description: "Start with a concern" },
+  { label: "Find a centre", to: "/centres", description: "Sample centre locator" },
+];
+
+/** Patient-service destinations shown in the utility menu. */
 export const SECONDARY_NAV: NavItem[] = [
-  {
-    label: "Home collection",
-    to: "/home-collection",
-    description: "Book a sample visit at your address",
-  },
-  {
-    label: "Upload prescription",
-    to: "/upload-prescription",
-    description: "Share a prescription and we will map the tests",
-  },
-  {
-    label: "Download reports",
-    to: "/reports",
-    description: "Open a sample report to see the layout",
-  },
+  { label: "Book home collection", to: "/home-collection", description: "Request a sample visit" },
+  { label: "Upload prescription", to: "/upload-prescription", description: "Share a prescription" },
+  { label: "Access reports", to: "/reports", description: "Open a sample report" },
 ];
 
 export const ACCOUNT_NAV: NavItem[] = [
-  { label: "Download reports", to: "/reports" },
+  { label: "Access reports", to: "/reports" },
   { label: "Upload prescription", to: "/upload-prescription" },
-  { label: "Track a sample", to: "/reports" },
+  { label: "Book home collection", to: "/home-collection" },
 ];
 
 export const HELP_NAV: NavItem[] = [
   { label: "Contact support", to: "/contact" },
-  { label: "Report access", to: "/reports" },
-  { label: "Prescription upload", to: "/upload-prescription" },
+  { label: "Access reports", to: "/reports" },
+  { label: "Upload prescription", to: "/upload-prescription" },
   { label: "Home collection", to: "/home-collection" },
 ];
 
 export const FOOTER_COLUMNS: { title: string; items: NavItem[] }[] = [
   {
+    title: "Hospital",
+    items: [
+      { label: "About Sonoscan", to: "/about" },
+      { label: "Specialities", to: "/specialities" },
+      { label: "Our doctors", to: "/doctors" },
+      { label: "Contact", to: "/contact" },
+    ],
+  },
+  {
     title: "Diagnostics",
     items: [
-      { label: "All tests", to: "/tests" },
+      { label: "Test catalogue", to: "/tests" },
       { label: "Health packages", to: "/packages" },
       { label: "Health conditions", to: "/health-conditions" },
-      { label: "Home collection", to: "/home-collection" },
-    ],
-  },
-  {
-    title: "For patients",
-    items: [
       { label: "Find a centre", to: "/centres" },
-      { label: "Upload prescription", to: "/upload-prescription" },
-      { label: "Download reports", to: "/reports" },
-      { label: "Contact support", to: "/contact" },
     ],
   },
   {
-    title: "Sonoscan",
+    title: "Patient services",
     items: [
-      { label: "About us", to: "/about" },
-      { label: "Our approach", to: "/about" },
-      { label: "Quality", to: "/about" },
-      { label: "Contact", to: "/contact" },
+      { label: "Home collection", to: "/home-collection" },
+      { label: "Upload prescription", to: "/upload-prescription" },
+      { label: "Access reports", to: "/reports" },
+      { label: "Book a visit", to: "/contact" },
     ],
   },
 ];

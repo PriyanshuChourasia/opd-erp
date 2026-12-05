@@ -13,9 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as CentresRouteImport } from './routes/centres'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DoctorsRouteImport } from './routes/doctors'
 import { Route as HomeCollectionRouteImport } from './routes/home-collection'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SpecialitiesRouteImport } from './routes/specialities'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UploadPrescriptionRouteImport } from './routes/upload-prescription'
 import { Route as HealthConditionsIndexRouteImport } from './routes/health-conditions/index'
@@ -45,6 +47,11 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DoctorsRoute = DoctorsRouteImport.update({
+  id: '/doctors',
+  path: '/doctors',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HomeCollectionRoute = HomeCollectionRouteImport.update({
   id: '/home-collection',
   path: '/home-collection',
@@ -58,6 +65,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpecialitiesRoute = SpecialitiesRouteImport.update({
+  id: '/specialities',
+  path: '/specialities',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -107,9 +119,11 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/centres': typeof CentresRoute
   '/contact': typeof ContactRoute
+  '/doctors': typeof DoctorsRoute
   '/home-collection': typeof HomeCollectionRoute
   '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
+  '/specialities': typeof SpecialitiesRoute
   '/terms': typeof TermsRoute
   '/upload-prescription': typeof UploadPrescriptionRoute
   '/health-conditions/$conditionId': typeof HealthConditionsConditionIdRoute
@@ -124,9 +138,11 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/centres': typeof CentresRoute
   '/contact': typeof ContactRoute
+  '/doctors': typeof DoctorsRoute
   '/home-collection': typeof HomeCollectionRoute
   '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
+  '/specialities': typeof SpecialitiesRoute
   '/terms': typeof TermsRoute
   '/upload-prescription': typeof UploadPrescriptionRoute
   '/health-conditions/$conditionId': typeof HealthConditionsConditionIdRoute
@@ -142,9 +158,11 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/centres': typeof CentresRoute
   '/contact': typeof ContactRoute
+  '/doctors': typeof DoctorsRoute
   '/home-collection': typeof HomeCollectionRoute
   '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
+  '/specialities': typeof SpecialitiesRoute
   '/terms': typeof TermsRoute
   '/upload-prescription': typeof UploadPrescriptionRoute
   '/health-conditions/$conditionId': typeof HealthConditionsConditionIdRoute
@@ -161,9 +179,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/centres'
     | '/contact'
+    | '/doctors'
     | '/home-collection'
     | '/privacy'
     | '/reports'
+    | '/specialities'
     | '/terms'
     | '/upload-prescription'
     | '/health-conditions/$conditionId'
@@ -178,9 +198,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/centres'
     | '/contact'
+    | '/doctors'
     | '/home-collection'
     | '/privacy'
     | '/reports'
+    | '/specialities'
     | '/terms'
     | '/upload-prescription'
     | '/health-conditions/$conditionId'
@@ -195,9 +217,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/centres'
     | '/contact'
+    | '/doctors'
     | '/home-collection'
     | '/privacy'
     | '/reports'
+    | '/specialities'
     | '/terms'
     | '/upload-prescription'
     | '/health-conditions/$conditionId'
@@ -213,9 +237,11 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   CentresRoute: typeof CentresRoute
   ContactRoute: typeof ContactRoute
+  DoctorsRoute: typeof DoctorsRoute
   HomeCollectionRoute: typeof HomeCollectionRoute
   PrivacyRoute: typeof PrivacyRoute
   ReportsRoute: typeof ReportsRoute
+  SpecialitiesRoute: typeof SpecialitiesRoute
   TermsRoute: typeof TermsRoute
   UploadPrescriptionRoute: typeof UploadPrescriptionRoute
   HealthConditionsConditionIdRoute: typeof HealthConditionsConditionIdRoute
@@ -256,6 +282,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/doctors': {
+      id: '/doctors'
+      path: '/doctors'
+      fullPath: '/doctors'
+      preLoaderRoute: typeof DoctorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/home-collection': {
       id: '/home-collection'
       path: '/home-collection'
@@ -275,6 +308,13 @@ declare module '@tanstack/react-router' {
       path: '/reports'
       fullPath: '/reports'
       preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/specialities': {
+      id: '/specialities'
+      path: '/specialities'
+      fullPath: '/specialities'
+      preLoaderRoute: typeof SpecialitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -341,9 +381,11 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   CentresRoute: CentresRoute,
   ContactRoute: ContactRoute,
+  DoctorsRoute: DoctorsRoute,
   HomeCollectionRoute: HomeCollectionRoute,
   PrivacyRoute: PrivacyRoute,
   ReportsRoute: ReportsRoute,
+  SpecialitiesRoute: SpecialitiesRoute,
   TermsRoute: TermsRoute,
   UploadPrescriptionRoute: UploadPrescriptionRoute,
   HealthConditionsConditionIdRoute: HealthConditionsConditionIdRoute,

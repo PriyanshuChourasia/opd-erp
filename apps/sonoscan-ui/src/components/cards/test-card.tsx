@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Clock3, FlaskConical, Info } from "lucide-react";
+import { ArrowUpRight, Clock3, FlaskConical } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PriceBlock } from "@/components/cards/price-block";
 import { useBookingDialog } from "@/features/booking/booking-context";
@@ -16,44 +15,37 @@ export function TestCard({ test }: { test: DiagnosticTest }) {
   const { openBooking } = useBookingDialog();
 
   return (
-    <article className="group flex h-full flex-col rounded-3xl border border-border bg-card p-5 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-card">
-      <div className="flex items-center justify-between gap-3">
-        <Badge variant="soft">{categoryName(test)}</Badge>
-        <span className="flex items-center gap-1 text-[0.6875rem] font-medium text-muted-foreground">
+    <article className="group flex h-full flex-col rounded-3xl border border-line bg-card p-5 transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-1 hover:border-clay/35 hover:shadow-card sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <span className="eyebrow text-[0.5625rem] text-clay">{categoryName(test)}</span>
+        <span className="flex items-center gap-1 text-[0.5625rem] tracking-[0.08em] text-muted-foreground/80 uppercase">
           <FlaskConical className="size-3" aria-hidden />
           {test.sampleType.split(" ")[0]}
         </span>
       </div>
 
-      <h3 className="mt-3 text-[0.9375rem] leading-snug font-semibold text-ink">
+      <h3 className="display mt-4 text-[1.35rem] leading-[1.1] text-ink">
         <Link
           to="/tests/$testId"
           params={{ testId: test.slug }}
-          className="rounded-sm transition-colors outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/25"
+          className="rounded-sm outline-none transition-colors hover:text-clay focus-visible:ring-3 focus-visible:ring-ring/25"
         >
           {test.name}
         </Link>
       </h3>
-      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+      <p className="mt-1.5 line-clamp-2 text-[0.75rem] leading-relaxed text-muted-foreground">
         {test.tagline}
       </p>
 
-      <p className="mt-2 flex items-start gap-1.5 text-[0.6875rem] leading-relaxed text-brand-600/90">
-        <Info className="mt-0.5 size-3 shrink-0" aria-hidden />
-        <span className="line-clamp-2">
-          <span className="font-semibold">Preparation:</span> {test.preparation}
-        </span>
-      </p>
-
-      <dl className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-surface px-3 py-2.5">
+      <dl className="mt-5 grid grid-cols-2 gap-3 border-y border-line/80 py-3.5">
         <div>
-          <dt className="text-[0.625rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+          <dt className="text-[0.5625rem] font-semibold tracking-[0.1em] text-muted-foreground/70 uppercase">
             Parameters
           </dt>
           <dd className="nums mt-0.5 text-sm font-semibold text-ink">{test.parameters}</dd>
         </div>
         <div>
-          <dt className="text-[0.625rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+          <dt className="text-[0.5625rem] font-semibold tracking-[0.1em] text-muted-foreground/70 uppercase">
             Report
           </dt>
           <dd className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-ink">
@@ -62,18 +54,27 @@ export function TestCard({ test }: { test: DiagnosticTest }) {
         </div>
       </dl>
 
-      <div className="mt-auto pt-4">
-        <PriceBlock price={test.price} originalPrice={test.originalPrice} />
-        <div className="mt-3 flex items-center gap-2">
-          <Button asChild variant="outline" size="sm" className="flex-1">
+      <p className="mt-3 line-clamp-2 text-[0.625rem] leading-relaxed text-muted-foreground">
+        <span className="font-semibold text-ink-soft">Preparation:</span> {test.preparation}
+      </p>
+
+      <div className="mt-auto pt-5">
+        <div className="flex items-end justify-between gap-2">
+          <PriceBlock price={test.price} originalPrice={test.originalPrice} />
+          <span className="text-[0.5625rem] font-semibold tracking-[0.1em] text-clay uppercase">
+            Sample
+          </span>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <Button asChild variant="outline" size="sm" className="bg-transparent">
             <Link to="/tests/$testId" params={{ testId: test.slug }}>
               Details
+              <ArrowUpRight aria-hidden />
             </Link>
           </Button>
           <Button
             type="button"
             size="sm"
-            className="flex-1"
             onClick={() =>
               openBooking({
                 name: test.name,
@@ -81,7 +82,7 @@ export function TestCard({ test }: { test: DiagnosticTest }) {
               })
             }
           >
-            Book now
+            Book
           </Button>
         </div>
       </div>

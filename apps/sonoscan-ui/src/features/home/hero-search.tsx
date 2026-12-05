@@ -100,7 +100,7 @@ export function HeroSearch() {
   return (
     <div
       ref={containerRef}
-      className="rounded-[1.75rem] border border-white/60 bg-white p-2.5 shadow-float sm:p-3"
+      className="bg-transparent"
     >
       <div
         role="tablist"
@@ -159,8 +159,8 @@ export function HeroSearch() {
             }}
             placeholder={
               tab === "tests"
-                ? "Search a blood test, e.g. CBC or Vitamin D"
-                : "Search a health package, e.g. women's wellness"
+                ? "Search a test, e.g. CBC or Vitamin D"
+                : "Search a package, e.g. women's wellness"
             }
             role="combobox"
             aria-expanded={open && resultCount > 0}

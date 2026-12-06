@@ -37,10 +37,10 @@ export function ForgotPasswordPage() {
   if (submittedEmail) {
     return (
       <div>
-        <span className="grid size-10 place-items-center rounded-lg bg-success-soft text-success">
+        <span className="grid size-11 place-items-center rounded-xl border border-primary/10 bg-accent/60 text-primary">
           <MailCheckIcon className="size-5" />
         </span>
-        <h1 className="mt-4 text-2xl font-semibold tracking-[-0.035em]">Request received</h1>
+        <h1 className="mt-4 text-[1.65rem] font-semibold tracking-[-0.04em]">Request received</h1>
         <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted-foreground">
           If an account exists for{" "}
           <span className="font-medium text-foreground">{submittedEmail}</span>, a password reset
@@ -62,14 +62,14 @@ export function ForgotPasswordPage() {
     <div>
       <Link
         to="/login"
-        className="mb-6 inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="mb-6 inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold text-primary underline-offset-4 transition-colors hover:underline"
       >
         <ArrowLeftIcon className="size-3.5" /> Back to sign in
       </Link>
       <p className="text-eyebrow">Account recovery</p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-[-0.035em]">Reset your password</h1>
+      <h1 className="mt-2 text-[1.65rem] font-semibold tracking-[-0.04em]">Reset your password</h1>
       <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted-foreground">
-        Enter your workspace email. If an account exists, the identity service will send recovery
+        Enter your clinical workspace email. If an account exists, we will send recovery
         instructions.
       </p>
 
@@ -89,7 +89,7 @@ export function ForgotPasswordPage() {
             id="recovery-email"
             type="email"
             autoComplete="email"
-            placeholder="you@company.com"
+            placeholder="you@organization.org"
             aria-invalid={Boolean(errors.email)}
             {...register("email")}
           />

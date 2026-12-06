@@ -41,10 +41,10 @@ export function ResetPasswordPage({ token, initialEmail = "" }: { token?: string
   if (complete) {
     return (
       <div>
-        <span className="grid size-10 place-items-center rounded-lg bg-success-soft text-success">
+        <span className="grid size-11 place-items-center rounded-xl border border-primary/10 bg-accent/60 text-primary">
           <CheckCircle2Icon className="size-5" />
         </span>
-        <h1 className="mt-4 text-2xl font-semibold tracking-[-0.035em]">Password updated</h1>
+        <h1 className="mt-4 text-[1.65rem] font-semibold tracking-[-0.04em]">Password updated</h1>
         <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted-foreground">
           Your password has been changed. Sign in again with the new credentials.
         </p>
@@ -59,12 +59,12 @@ export function ResetPasswordPage({ token, initialEmail = "" }: { token?: string
     <div>
       <Link
         to="/login"
-        className="mb-6 inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="mb-6 inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold text-primary underline-offset-4 transition-colors hover:underline"
       >
         <ArrowLeftIcon className="size-3.5" /> Back to sign in
       </Link>
       <p className="text-eyebrow">Account recovery</p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-[-0.035em]">Choose a new password</h1>
+      <h1 className="mt-2 text-[1.65rem] font-semibold tracking-[-0.04em]">Choose a new password</h1>
       <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted-foreground">
         Use at least 8 characters with upper and lower case letters and a number.
       </p>
@@ -94,7 +94,7 @@ export function ResetPasswordPage({ token, initialEmail = "" }: { token?: string
             id="reset-email"
             type="email"
             autoComplete="email"
-            placeholder="you@company.com"
+            placeholder="you@organization.org"
             aria-invalid={Boolean(errors.email)}
             {...register("email")}
           />

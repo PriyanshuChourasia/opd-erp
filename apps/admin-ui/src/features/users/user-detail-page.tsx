@@ -28,6 +28,7 @@ import { useAuthSession } from "@/features/auth/auth-store";
 import { useCan } from "@/features/auth/use-can";
 import { useRoles } from "@/features/roles/hooks";
 import { ApiError } from "@/lib/api/errors";
+import { cn } from "@/lib/utils";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useAssignUserRoles, useDeleteUser, useSetUserStatus, useUser } from "./hooks";
 
@@ -57,10 +58,10 @@ export function UserDetailPage({ userId }: { userId: string }) {
   if (userQuery.isPending) {
     return (
       <div className="flex flex-col gap-5">
-        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full rounded-2xl" />
         <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-          <Skeleton className="h-64 w-full" />
-          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
       </div>
     );
@@ -121,7 +122,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
     <div className="animate-fade-up flex flex-col gap-5">
       <Link
         to="/users"
-        className="inline-flex w-fit items-center gap-1.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex w-fit items-center gap-1.5 text-[0.6875rem] font-semibold text-primary underline-offset-4 transition-colors hover:underline"
       >
         <ArrowLeftIcon className="size-3.5" /> All users
       </Link>
@@ -188,23 +189,34 @@ export function UserDetailPage({ userId }: { userId: string }) {
       />
 
       <div className="grid items-start gap-4 lg:grid-cols-[1.55fr_1fr]">
-        <Card>
-          <CardHeader>
-            <CardTitle>Profile</CardTitle>
-            <UserStatusBadge isActive={user.is_active} />
-          </CardHeader>
-          <CardContent className="flex flex-col gap-5">
-            <div className="flex items-center gap-3">
-              <UserAvatar name={user.name} size="lg" />
+        <Card className="overflow-hidden">
+          <div className="clinical-hero border-b border-border/70 px-5 py-5">
+            <div className="flex items-center gap-4">
+              <UserAvatar name={user.name} size="lg" className="size-14 text-base ring-2 ring-card" />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{user.name}</p>
-                <p className="mt-0.5 flex items-center gap-1.5 truncate text-[0.6875rem] text-muted-foreground">
-                  <MailIcon className="size-3" /> {user.email}
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="truncate text-base font-semibold tracking-[-0.02em]">{user.name}</p>
+                  <UserStatusBadge isActive={user.is_active} />
+                </div>
+                <p className="mt-1 flex items-center gap-1.5 truncate text-[0.6875rem] text-muted-foreground">
+                  <MailIcon className="size-3 text-primary" /> {user.email}
                 </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {user.roles.length === 0 ? (
+                    <span className="text-[0.625rem] text-muted-foreground">No roles assigned</span>
+                  ) : (
+                    user.roles.map((role) => (
+                      <Badge key={role.id} variant="outline" className="bg-card/80">
+                        {role.display_name || role.name}
+                      </Badge>
+                    ))
+                  )}
+                </div>
               </div>
             </div>
-
-            <dl className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
+          </div>
+          <CardContent className="flex flex-col gap-5">
+            <dl className="grid gap-4 sm:grid-cols-2">
               <div>
                 <dt className="text-[0.625rem] font-medium tracking-wide text-muted-foreground uppercase">
                   Account status
@@ -284,17 +296,29 @@ export function UserDetailPage({ userId }: { userId: string }) {
                         const checked = selectedRoles.includes(role.id);
                         const inputId = `role-${role.id}`;
                         return (
-                          <div key={role.id} className="flex items-start gap-2.5">
+                          <div
+                            key={role.id}
+                            className={cn(
+                              "flex items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors",
+                              checked
+                                ? "border-primary/20 bg-accent/40"
+                                : "border-border/80 bg-card hover:bg-muted/35",
+                            )}
+                          >
                             <Checkbox
                               id={inputId}
                               checked={checked}
                               onCheckedChange={(value) => toggleRole(role.id, value === true)}
+                              className="mt-0.5"
                             />
-                            <label htmlFor={inputId} className="min-w-0 cursor-pointer">
-                              <span className="block text-[0.75rem] font-medium">
-                                {role.display_name || role.name}
+                            <label htmlFor={inputId} className="min-w-0 flex-1 cursor-pointer">
+                              <span className="flex items-center justify-between gap-2">
+                                <span className="block text-[0.75rem] font-medium">
+                                  {role.display_name || role.name}
+                                </span>
+                                {role.is_system ? <RoleTypeBadge isSystem /> : null}
                               </span>
-                              <span className="mt-0.5 block text-[0.625rem] text-muted-foreground">
+                              <span className="mt-0.5 block text-[0.625rem] leading-relaxed text-muted-foreground">
                                 {role.description || `${role.permission_count ?? 0} permissions`}
                               </span>
                             </label>

@@ -34,20 +34,20 @@ function NavLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[0.8125rem] font-medium transition-colors",
+        "group relative flex h-10 items-center gap-2.5 rounded-xl px-3 text-[0.8125rem] font-medium transition-colors",
         collapsed && "justify-center px-0",
         active
-          ? "bg-accent text-accent-foreground"
-          : "text-sidebar-foreground hover:bg-muted/70 hover:text-foreground",
+          ? "bg-accent text-accent-foreground ring-1 ring-inset ring-primary/10"
+          : "text-sidebar-foreground hover:bg-accent/45 hover:text-accent-foreground",
       )}
     >
       {active ? (
-        <span className="absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full bg-accent-strong" />
+        <span className="absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-full bg-primary" />
       ) : null}
       <Icon
         className={cn(
           "size-4 shrink-0",
-          active ? "text-accent-strong" : "text-muted-foreground group-hover:text-foreground",
+          active ? "text-primary" : "text-muted-foreground group-hover:text-primary",
         )}
       />
       {!collapsed ? <span className="truncate">{item.title}</span> : null}
@@ -78,7 +78,7 @@ function SidebarBody({
     <div className="flex h-full min-h-0 flex-col">
       <div
         className={cn(
-          "flex h-14 shrink-0 items-center border-b border-sidebar-border",
+          "flex h-16 shrink-0 items-center border-b border-sidebar-border/80",
           collapsed ? "justify-center px-3" : "px-4",
         )}
       >
@@ -92,8 +92,8 @@ function SidebarBody({
         </Link>
       </div>
 
-      <nav aria-label="Primary navigation" className="min-h-0 flex-1 overflow-y-auto px-2.5 py-4">
-        <div className="flex flex-col gap-5">
+      <nav aria-label="Primary navigation" className="min-h-0 flex-1 overflow-y-auto px-3 py-5">
+        <div className="flex flex-col gap-6">
           {NAV_GROUPS.map((group) => {
             const items = group.items.filter(
               (item) => !item.permission || hasPermission(permissions, item.permission),
@@ -102,7 +102,7 @@ function SidebarBody({
             return (
               <div key={group.label} className="flex flex-col gap-1">
                 {!collapsed ? (
-                  <p className="px-2.5 pb-1 text-[0.5625rem] font-semibold tracking-[0.12em] text-muted-foreground/70 uppercase">
+                  <p className="px-3 pb-1.5 text-[0.5625rem] font-semibold tracking-[0.14em] text-primary/70 uppercase">
                     {group.label}
                   </p>
                 ) : (
@@ -125,14 +125,14 @@ function SidebarBody({
 
       <div
         className={cn(
-          "shrink-0 border-t border-sidebar-border p-3",
+          "shrink-0 border-t border-sidebar-border/80 p-3",
           collapsed ? "flex justify-center" : "",
         )}
       >
         {collapsed ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <span className="grid size-8 place-items-center rounded-lg border border-border bg-card text-success">
+              <span className="grid size-9 place-items-center rounded-xl border border-primary/15 bg-accent text-primary">
                 <CircleDotIcon className="size-3.5" />
               </span>
             </TooltipTrigger>
@@ -141,15 +141,15 @@ function SidebarBody({
             </TooltipContent>
           </Tooltip>
         ) : (
-          <div className="rounded-lg border border-sidebar-border bg-card px-3 py-2.5">
+          <div className="rounded-xl border border-primary/10 bg-accent/45 px-3 py-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[0.6875rem] font-semibold">Sonoscan access</p>
-              <span className="flex items-center gap-1 text-[0.5625rem] font-medium text-success">
-                <span className="size-1.5 rounded-full bg-success" />
+              <p className="text-[0.6875rem] font-semibold text-accent-foreground">Clinical access</p>
+              <span className="flex items-center gap-1 text-[0.5625rem] font-semibold text-success">
+                <span className="size-1.5 animate-pulse-ring rounded-full bg-success" />
                 Live API
               </span>
             </div>
-            <p className="mt-0.5 text-[0.625rem] text-muted-foreground">
+            <p className="mt-1 text-[0.625rem] leading-relaxed text-muted-foreground">
               Sanctum session · v{appConfig.version}
             </p>
           </div>
@@ -175,15 +175,15 @@ export function Sidebar({
       <aside
         aria-label="Sidebar"
         className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:flex lg:flex-col",
-          collapsed ? "w-[4.25rem]" : "w-[15.5rem]",
+          "clinical-sidebar fixed inset-y-0 left-0 z-30 hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:flex lg:flex-col",
+          collapsed ? "w-[4.5rem]" : "w-[16rem]",
         )}
       >
         <SidebarBody collapsed={collapsed} />
         <button
           type="button"
           onClick={() => onCollapsedChange(!collapsed)}
-          className="absolute -right-3 top-[4.25rem] grid size-6 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-card transition-colors hover:text-foreground"
+          className="absolute top-[4.75rem] -right-3 grid size-6 place-items-center rounded-full border border-primary/20 bg-card text-primary shadow-card transition-colors hover:bg-accent"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? (

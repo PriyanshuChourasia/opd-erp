@@ -10,12 +10,12 @@ export function ForbiddenPage() {
 
   return (
     <div className="flex min-h-[65vh] items-center justify-center">
-      <div className="max-w-md rounded-xl border border-border bg-card p-6 text-center shadow-card">
-        <span className="mx-auto grid size-10 place-items-center rounded-lg bg-warning-soft text-warning">
+      <div className="max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-card">
+        <span className="mx-auto grid size-11 place-items-center rounded-xl border border-warning/10 bg-warning-soft text-warning">
           <LockKeyholeIcon className="size-5" />
         </span>
         <p className="mt-4 text-eyebrow">Access denied</p>
-        <h1 className="mt-2 text-xl font-semibold tracking-[-0.03em]">
+        <h1 className="mt-2 text-xl font-semibold tracking-[-0.035em]">
           This section is outside your role.
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">

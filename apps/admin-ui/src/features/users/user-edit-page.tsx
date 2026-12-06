@@ -13,8 +13,8 @@ export function UserEditPage({ userId }: { userId: string }) {
   if (userQuery.isPending) {
     return (
       <div className="flex flex-col gap-5">
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-20 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
       </div>
     );
   }

@@ -14,7 +14,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
 
   return (
     <div className="page-container flex min-h-[60vh] items-center justify-center py-16">
-      <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 text-center shadow-card">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-card">
         <span className="mx-auto grid size-10 place-items-center rounded-lg bg-destructive/10 text-destructive">
           <AlertTriangleIcon className="size-5" />
         </span>

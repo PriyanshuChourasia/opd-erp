@@ -1,6 +1,6 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeftIcon, CheckIcon, Loader2Icon } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon, KeyRoundIcon, Loader2Icon, ShieldCheckIcon } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -10,10 +10,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 import { useCan } from "@/features/auth/use-can";
 import { useAllPermissions } from "@/features/permissions/hooks";
 import type { Permission } from "@/features/permissions/types";
 import { ApiError } from "@/lib/api/errors";
+import { cn } from "@/lib/utils";
 import { useCreateRole, useUpdateRole } from "./hooks";
 import { roleSchema, type RoleValues } from "./schemas";
 import type { RoleDetail } from "./types";
@@ -35,7 +37,9 @@ function GroupHeading({ resource, count }: { resource: string; count: number }) 
       <p className="text-[0.6875rem] font-semibold tracking-wide text-foreground capitalize">
         {resource.replace(/[_-]+/g, " ")}
       </p>
-      <span className="text-[0.625rem] text-muted-foreground tabular">{count}</span>
+      <span className="rounded-md border border-border bg-muted/55 px-1.5 py-0.5 text-[0.5625rem] text-muted-foreground tabular">
+        {count}
+      </span>
     </div>
   );
 }
@@ -118,7 +122,7 @@ export function RoleForm({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex w-fit items-center gap-1.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex w-fit items-center gap-1.5 text-[0.6875rem] font-semibold text-primary underline-offset-4 transition-colors hover:underline"
         >
           <ArrowLeftIcon className="size-3.5" /> {isEdit ? "Back to role" : "Back to roles"}
         </button>
@@ -135,10 +139,20 @@ export function RoleForm({
 
       <div className="grid items-start gap-4 xl:grid-cols-[1fr_1.3fr]">
         <Card>
-          <CardHeader>
-            <CardTitle>{isEdit ? "Role details" : "New role"}</CardTitle>
+          <CardHeader className="border-b border-border/70 pb-4">
+            <div className="flex items-start gap-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/10 bg-accent/60 text-primary">
+                <ShieldCheckIcon className="size-4" />
+              </span>
+              <div>
+                <CardTitle>{isEdit ? "Role details" : "New role"}</CardTitle>
+                <p className="mt-1 text-[0.6875rem] text-muted-foreground">
+                  Name the policy and describe its clinical purpose.
+                </p>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardContent className="flex flex-col gap-4 pt-5">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="role-name">Identifier</Label>
               <Input
@@ -172,11 +186,10 @@ export function RoleForm({
 
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="role-description">Description</Label>
-              <textarea
+              <Textarea
                 id="role-description"
                 rows={4}
                 placeholder="What is this role responsible for?"
-                className="w-full resize-y rounded-lg border border-input bg-card px-3 py-2 text-[0.8125rem] text-foreground shadow-[0_1px_1px_rgb(0_0_0/0.02)] transition-[border-color,box-shadow] outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20"
                 aria-invalid={Boolean(errors.description)}
                 {...register("description")}
               />
@@ -188,13 +201,23 @@ export function RoleForm({
         </Card>
 
         <Card>
-          <CardHeader>
-            <CardTitle>Permissions</CardTitle>
-            <span className="text-[0.6875rem] text-muted-foreground tabular">
+          <CardHeader className="border-b border-border/70 pb-4">
+            <div className="flex items-start gap-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/10 bg-accent/60 text-primary">
+                <KeyRoundIcon className="size-4" />
+              </span>
+              <div>
+                <CardTitle>Permissions</CardTitle>
+                <p className="mt-1 text-[0.6875rem] text-muted-foreground">
+                  Capabilities this role grants.
+                </p>
+              </div>
+            </div>
+            <span className="rounded-md border border-primary/15 bg-accent px-2 py-1 text-[0.625rem] font-semibold text-accent-foreground tabular">
               {canSyncPermissions ? `${selected.length} selected` : "Restricted"}
             </span>
           </CardHeader>
-          <CardContent className="flex flex-col gap-5">
+          <CardContent className="flex flex-col gap-5 pt-5">
             {!canSyncPermissions ? (
               <p className="text-[0.6875rem] leading-relaxed text-muted-foreground">
                 You can edit role details but not its permissions. Ask an administrator with the
@@ -212,7 +235,7 @@ export function RoleForm({
               </p>
             ) : (
               <>
-                <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-3 py-2">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/10 bg-accent/30 px-3 py-2.5">
                   <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
                     Permissions are seeded by the application and cannot be changed here.
                   </p>
@@ -269,7 +292,14 @@ export function RoleForm({
                                 control={control}
                                 name="permissionIds"
                                 render={({ field }) => (
-                                  <div className="flex items-start gap-2 rounded-md border border-transparent px-1 py-1 hover:border-border hover:bg-muted/30">
+                                  <div
+                                    className={cn(
+                                      "flex items-start gap-2 rounded-lg border px-2 py-2 transition-colors",
+                                      field.value.includes(permission.id)
+                                        ? "border-primary/20 bg-accent/35"
+                                        : "border-transparent hover:border-border hover:bg-muted/30",
+                                    )}
+                                  >
                                     <Checkbox
                                       id={id}
                                       checked={field.value.includes(permission.id)}
@@ -282,6 +312,7 @@ export function RoleForm({
                                               ),
                                         )
                                       }
+                                      className="mt-0.5"
                                     />
                                     <label htmlFor={id} className="min-w-0 cursor-pointer">
                                       <span className="block truncate text-[0.6875rem] font-medium">
@@ -310,7 +341,7 @@ export function RoleForm({
         </Card>
       </div>
 
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 rounded-2xl border border-border bg-card p-3 shadow-card">
         {onCancel ? (
           <Button type="button" variant="outline" onClick={onCancel}>
             Cancel

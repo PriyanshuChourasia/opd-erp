@@ -23,8 +23,13 @@ export function PageHeader({
       )}
     >
       <div className="min-w-0">
-        {eyebrow ? <p className="text-eyebrow">{eyebrow}</p> : null}
-        <h1 className="mt-1.5 text-[1.55rem] leading-tight font-semibold tracking-[-0.035em] sm:text-[1.75rem]">
+        {eyebrow ? (
+          <p className="flex items-center gap-2 text-eyebrow">
+            <span className="size-1.5 rounded-full bg-primary" aria-hidden />
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="mt-2 text-[1.6rem] leading-tight font-semibold tracking-[-0.04em] sm:text-[1.85rem]">
           {title}
         </h1>
         {description ? (

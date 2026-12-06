@@ -25,7 +25,7 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-1 text-[0.8125rem] whitespace-nowrap text-foreground shadow-[0_1px_1px_rgb(0_0_0/0.02)] transition-[border-color,box-shadow] outline-none",
+        "flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-1 text-[0.8125rem] whitespace-nowrap text-foreground shadow-[0_1px_1px_rgb(22_50_58/0.02)] transition-[border-color,box-shadow] outline-none",
         "data-placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20",
         "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/15",
         "disabled:cursor-not-allowed disabled:bg-muted/60 disabled:opacity-70",
@@ -54,7 +54,7 @@ function SelectContent({
         data-slot="select-content"
         position={position}
         className={cn(
-          "relative z-50 max-h-80 min-w-[8rem] overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-float",
+          "relative z-50 max-h-80 min-w-[8rem] overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-float",
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98]",
           position === "popper" &&
             "w-full min-w-[var(--radix-select-trigger-width)] data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
@@ -93,7 +93,7 @@ function SelectItem({
       data-slot="select-item"
       className={cn(
         "relative flex w-full cursor-default items-center gap-2 rounded-md py-2 pr-8 pl-2.5 text-[0.8125rem] outline-none select-none",
-        "focus:bg-muted focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
+        "focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
         className,
       )}
       {...props}

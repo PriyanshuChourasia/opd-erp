@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { RoleTypeBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -137,7 +137,7 @@ export function RolesPage({ search }: { search: { q?: string } }) {
   return (
     <div className="animate-fade-up flex flex-col gap-5">
       <PageHeader
-        eyebrow="Access control"
+        eyebrow="Access policy"
         title="Roles"
         description="Compose access from the permission registry. System roles are managed by the application."
         actions={
@@ -154,14 +154,29 @@ export function RolesPage({ search }: { search: { q?: string } }) {
       />
 
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-2.5 border-b border-border p-3 sm:flex-row sm:items-center">
+        <CardHeader className="border-b border-border/70 pb-4">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <ShieldIcon className="size-4 text-primary" /> Access roles
+            </CardTitle>
+            <p className="mt-1 text-[0.6875rem] text-muted-foreground">
+              Reusable policies that group capabilities for your teams.
+            </p>
+          </div>
+          <Badge variant="accent" className="tabular">
+            {rolesQuery.isPending
+              ? "Loading…"
+              : `${data.length} ${data.length === 1 ? "role" : "roles"}`}
+          </Badge>
+        </CardHeader>
+        <div className="flex flex-col gap-2.5 border-b border-border bg-muted/20 p-3.5 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1 sm:max-w-xs">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-primary" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search roles…"
-              className="h-8 pl-8 text-xs"
+              className="h-9 border-border/80 bg-card pl-8 text-xs"
               aria-label="Search roles"
             />
             {query ? (
@@ -176,7 +191,7 @@ export function RolesPage({ search }: { search: { q?: string } }) {
             ) : null}
           </div>
           <span className="text-[0.6875rem] text-muted-foreground sm:ml-auto">
-            {rolesQuery.isPending ? "Loading…" : `${data.length} ${data.length === 1 ? "role" : "roles"}`}
+            {search.q ? "Filtered roles" : "Every role and policy"}
           </span>
         </div>
 

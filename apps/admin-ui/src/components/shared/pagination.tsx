@@ -93,7 +93,7 @@ export function Pagination({
                 aria-current={item === page ? "page" : undefined}
                 className={
                   item === page
-                    ? "border-foreground/15 bg-muted text-foreground"
+                    ? "border-primary/20 bg-accent text-accent-foreground"
                     : "text-muted-foreground"
                 }
               >

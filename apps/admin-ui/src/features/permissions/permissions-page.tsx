@@ -41,24 +41,24 @@ export function PermissionsPage() {
   return (
     <div className="animate-fade-up flex flex-col gap-5">
       <PageHeader
-        eyebrow="Access control"
+        eyebrow="System registry"
         title="Permissions"
         description="The system-managed capability registry. Roles reference these permissions; they cannot be created, renamed or deleted from the console."
         actions={
-          <Badge variant="outline" className="gap-1.5">
+          <Badge variant="accent" className="gap-1.5">
             <LockIcon className="size-3" /> Read-only registry
           </Badge>
         }
       />
 
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-card sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-primary" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search permissions…"
-            className="h-8 pl-8 text-xs"
+            className="h-9 border-border/80 bg-card pl-8 text-xs"
             aria-label="Search permissions"
           />
           {query ? (
@@ -72,15 +72,16 @@ export function PermissionsPage() {
             </button>
           ) : null}
         </div>
-        <p className="text-[0.6875rem] text-muted-foreground">
+        <div className="flex items-center gap-2 text-[0.6875rem] text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-primary" />
           {permissionsQuery.isPending
             ? "Loading registry…"
             : `${total} capabilities across ${groupPermissions(permissionsQuery.data ?? []).length} resources`}
-        </p>
+        </div>
       </div>
 
       {permissionsQuery.isPending ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid items-start gap-4 md:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => (
             <Skeleton key={index} className="h-44 w-full" />
           ))}
@@ -111,17 +112,34 @@ export function PermissionsPage() {
           />
         </Card>
       ) : (
-        <div className="grid items-start gap-4 md:grid-cols-2">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           {groups.map(([resource, permissions]) => (
-            <Card key={resource}>
-              <CardHeader className="pb-0">
-                <CardTitle className="capitalize">{resource.replace(/[_-]+/g, " ")}</CardTitle>
-                <Badge variant="outline">{permissions.length}</Badge>
+            <Card key={resource} className="overflow-hidden">
+              <CardHeader className="border-b border-border/70 pb-4">
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/10 bg-accent/60 text-primary">
+                    <KeyRoundIcon className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <CardTitle className="truncate capitalize">
+                      {resource.replace(/[_-]+/g, " ")}
+                    </CardTitle>
+                    <p className="mt-0.5 text-[0.625rem] text-muted-foreground">
+                      Capabilities for this resource
+                    </p>
+                  </div>
+                </div>
+                <Badge variant="accent" className="tabular">
+                  {permissions.length}
+                </Badge>
               </CardHeader>
-              <CardContent className="pt-4">
-                <ul className="divide-y divide-border">
+              <CardContent className="pt-1">
+                <ul className="divide-y divide-border/80">
                   {permissions.map((permission) => (
-                    <li key={permission.id} className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                    <li
+                      key={permission.id}
+                      className="flex items-start justify-between gap-3 py-3 first:pt-2 last:pb-0"
+                    >
                       <div className="min-w-0">
                         <p className="text-[0.75rem] font-medium">{permission.display_name}</p>
                         <p className="mt-0.5 truncate font-mono text-[0.625rem] text-muted-foreground">
@@ -135,7 +153,7 @@ export function PermissionsPage() {
                       </div>
                       <span
                         className={cn(
-                          "shrink-0 rounded border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-[0.5625rem] text-muted-foreground",
+                          "shrink-0 rounded-md border border-border bg-muted/55 px-1.5 py-0.5 font-mono text-[0.5625rem] text-muted-foreground",
                         )}
                       >
                         {permission.action}

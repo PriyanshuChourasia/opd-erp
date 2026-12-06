@@ -142,6 +142,56 @@ docker-compose exec api npx prisma db seed
 
 ---
 
+## Sonoscan Administration Console
+
+The access-control console in this repository is a separate application from the clinic ERP above. It uses the Laravel API in `apps/sonosacn_api` and the React admin UI in `apps/admin-ui`.
+
+### Backend setup
+
+```bash
+cd apps/sonosacn_api
+composer install
+cp .env.example .env        # configure PostgreSQL and application keys
+php artisan key:generate
+php artisan migrate --seed  # seeds the permission registry and system roles
+```
+
+Create the first administrator from environment values. The command is idempotent, never prints the password, and refuses to elevate an unrelated account:
+
+```bash
+# ADMIN_EMAIL, ADMIN_PASSWORD and optional ADMIN_NAME live in .env
+php artisan admin:bootstrap
+```
+
+Run the API on port 8100:
+
+```bash
+php artisan serve --host=127.0.0.1 --port=8100
+```
+
+### Admin UI setup
+
+```bash
+cd apps/admin-ui
+npm install
+# .env.development points VITE_API_BASE_URL at http://localhost:8100/api
+npm run dev -- --port 3200
+```
+
+Authentication uses Laravel Sanctum personal access tokens. The token is held in `sessionStorage` for the browser tab only, is validated through `GET /api/auth/me` on load, and expires with the configured backend lifetime (8 hours by default). Permissions shown in the UI come from the authenticated user payload, while every API endpoint enforces authorization server-side.
+
+### Verification
+
+```bash
+# Backend
+cd apps/sonosacn_api && php artisan test && ./vendor/bin/pint --test
+
+# Frontend
+cd apps/admin-ui && npm run check-types && npm run lint && npm test && npm run build
+```
+
+---
+
 ## Architecture
 
 ```

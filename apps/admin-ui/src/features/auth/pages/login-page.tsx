@@ -48,13 +48,22 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
 
   return (
     <div>
-      <p className="text-eyebrow">Administration</p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-[-0.035em]">Sign in</h1>
-      <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted-foreground">
-        Use the credentials issued for your Sonoscan administrator account.
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-eyebrow">Clinical administration</p>
+          <h1 className="mt-2 text-[1.7rem] leading-tight font-semibold tracking-[-0.04em]">
+            Welcome back
+          </h1>
+        </div>
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-primary/10 bg-accent/60 text-primary">
+          <ShieldCheckIcon className="size-5" />
+        </span>
+      </div>
+      <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted-foreground">
+        Sign in to your Sonoscan clinical administration workspace.
       </p>
 
-      <form onSubmit={onSubmit} className="mt-7 flex flex-col gap-4" noValidate>
+      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4" noValidate>
         {errorMessage ? (
           <div
             role="alert"
@@ -72,7 +81,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
             type="email"
             autoComplete="username"
             autoFocus
-            placeholder="you@company.com"
+            placeholder="you@organization.org"
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? "email-error" : undefined}
             {...register("email")}
@@ -89,7 +98,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
             <Label htmlFor="password">Password</Label>
             <Link
               to="/forgot-password"
-              className="text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="text-[0.6875rem] font-semibold text-primary underline-offset-4 transition-colors hover:underline"
             >
               Forgot password?
             </Link>
@@ -125,17 +134,17 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
           ) : null}
         </div>
 
-        <Button type="submit" className="mt-1 w-full" disabled={busy}>
+        <Button type="submit" size="lg" className="mt-1 w-full" disabled={busy}>
           {busy ? <Loader2Icon className="animate-spin" /> : null}
-          {busy ? "Signing in…" : "Sign in"}
+          {busy ? "Signing in…" : "Sign in securely"}
         </Button>
       </form>
 
-      <div className="mt-5 flex items-start gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-[0.625rem] leading-relaxed text-muted-foreground">
-        <ShieldCheckIcon className="mt-0.5 size-3.5 shrink-0" />
+      <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-primary/10 bg-accent/35 px-3 py-3 text-[0.625rem] leading-relaxed text-muted-foreground">
+        <ShieldCheckIcon className="mt-0.5 size-3.5 shrink-0 text-primary" />
         <span>
-          Access is verified by the Laravel API. Your session token is kept for this browser tab
-          only and expires after eight hours.
+          Access is verified server-side. Your session stays in this browser tab only and expires
+          after eight hours.
         </span>
       </div>
     </div>

@@ -154,8 +154,8 @@ export function CommandMenu() {
         <DialogDescription className="sr-only">
           Search navigation, open a section, or run an administrative action.
         </DialogDescription>
-        <div className="flex items-center gap-3 border-b border-border px-4">
-          <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+        <div className="flex items-center gap-3 border-b border-border bg-muted/25 px-4">
+          <SearchIcon className="size-4 shrink-0 text-primary" />
           <input
             autoFocus
             value={query}
@@ -200,10 +200,17 @@ export function CommandMenu() {
                       onClick={() => execute(item)}
                       className={cn(
                         "flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left transition-colors",
-                        index === selected ? "bg-muted" : "hover:bg-muted/60",
+                        index === selected
+                          ? "bg-accent text-accent-foreground"
+                          : "hover:bg-accent/40",
                       )}
                     >
-                      <span className="grid size-7 shrink-0 place-items-center rounded-md border border-border bg-card text-muted-foreground">
+                      <span
+                        className={cn(
+                          "grid size-7 shrink-0 place-items-center rounded-lg border border-primary/10 bg-card text-primary",
+                          index === selected && "border-primary/15 bg-card/80",
+                        )}
+                      >
                         <Icon className="size-3.5" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -216,7 +223,7 @@ export function CommandMenu() {
                           </span>
                         ) : null}
                       </span>
-                      <ArrowRightIcon className="size-3 text-muted-foreground/50" />
+                      <ArrowRightIcon className="size-3 text-primary/45" />
                     </button>
                   </React.Fragment>
                 );
@@ -225,7 +232,7 @@ export function CommandMenu() {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-border bg-muted/30 px-4 py-2.5">
+        <div className="flex items-center justify-between border-t border-border bg-muted/35 px-4 py-2.5">
           <span className="text-[0.625rem] text-muted-foreground">
             Actions respect your current permissions.
           </span>

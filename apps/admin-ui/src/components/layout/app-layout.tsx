@@ -44,12 +44,12 @@ export function AppLayout() {
       <div
         className={cn(
           "flex min-h-dvh flex-col transition-[padding] duration-200",
-          collapsed ? "lg:pl-[4.25rem]" : "lg:pl-[15.5rem]",
+          collapsed ? "lg:pl-[4.5rem]" : "lg:pl-[16rem]",
         )}
       >
         <AppHeader onOpenMobileNav={() => setMobileOpen(true)} />
         <main className="min-w-0 flex-1">
-          <div className="page-container py-6 sm:py-8">
+          <div className="page-container py-7 sm:py-9">
             <Outlet />
           </div>
         </main>

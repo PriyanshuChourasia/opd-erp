@@ -1,6 +1,6 @@
 export const appConfig = {
   name: "Sonoscan Admin",
-  descriptor: "Access control",
+  descriptor: "Clinical administration",
   version: "0.2.0",
   supportEmail: "admin@sonoscan.local",
 } as const;

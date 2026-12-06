@@ -28,7 +28,7 @@ function SheetContent({
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay
         className={cn(
-          "fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]",
+          "fixed inset-0 z-50 bg-[#062c2a]/45 backdrop-blur-[3px]",
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
         )}
       />

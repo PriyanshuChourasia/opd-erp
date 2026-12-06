@@ -58,7 +58,7 @@ export function Breadcrumbs() {
           return (
             <li key={`${crumb.label}-${index}`} className="flex min-w-0 items-center gap-1.5">
               {index > 0 ? (
-                <ChevronRightIcon className="size-3 shrink-0 text-muted-foreground/50" />
+                <ChevronRightIcon className="size-3 shrink-0 text-primary/35" />
               ) : null}
               {crumb.to && !isLast ? (
                 <Link

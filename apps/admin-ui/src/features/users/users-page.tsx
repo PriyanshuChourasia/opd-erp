@@ -17,7 +17,7 @@ import { UserStatusBadge } from "@/components/shared/status-badge";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -192,9 +192,9 @@ export function UsersPage({ search }: { search: UsersSearch }) {
   return (
     <div className="animate-fade-up flex flex-col gap-5">
       <PageHeader
-        eyebrow="Access control"
+        eyebrow="People & access"
         title="Users"
-        description="People with access to Sonoscan, the roles they hold and their account state."
+        description="The people entrusted with Sonoscan access, the roles they hold and their account state."
         actions={
           canCreate ? (
             <Button size="sm" asChild>
@@ -209,14 +209,25 @@ export function UsersPage({ search }: { search: UsersSearch }) {
       />
 
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-2.5 border-b border-border p-3 sm:flex-row sm:items-center">
+        <CardHeader className="border-b border-border/70 pb-4">
+          <div>
+            <CardTitle>User directory</CardTitle>
+            <p className="mt-1 text-[0.6875rem] text-muted-foreground">
+              Search, filter and manage clinical console access.
+            </p>
+          </div>
+          <Badge variant="accent" className="tabular">
+            {data ? `${data.total} ${data.total === 1 ? "user" : "users"}` : "Loading…"}
+          </Badge>
+        </CardHeader>
+        <div className="flex flex-col gap-2.5 border-b border-border bg-muted/20 p-3.5 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1 sm:max-w-xs">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-primary" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search name or email…"
-              className="h-8 pl-8 text-xs"
+              className="h-9 border-border/80 bg-card pl-8 text-xs"
               aria-label="Search users"
             />
             {query ? (
@@ -235,7 +246,7 @@ export function UsersPage({ search }: { search: UsersSearch }) {
               value={search.role ?? "all"}
               onValueChange={(value) => updateFilter({ role: value === "all" ? undefined : value })}
             >
-              <SelectTrigger className="h-8 w-[8.5rem] text-xs" aria-label="Filter by role">
+              <SelectTrigger className="h-9 w-[8.5rem] border-border/80 bg-card text-xs" aria-label="Filter by role">
                 <SelectValue placeholder="All roles" />
               </SelectTrigger>
               <SelectContent>
@@ -253,7 +264,7 @@ export function UsersPage({ search }: { search: UsersSearch }) {
                 updateFilter({ status: value as UsersSearch["status"] })
               }
             >
-              <SelectTrigger className="h-8 w-[7.75rem] text-xs" aria-label="Filter by status">
+              <SelectTrigger className="h-9 w-[7.75rem] border-border/80 bg-card text-xs" aria-label="Filter by status">
                 <SelectValue placeholder="All statuses" />
               </SelectTrigger>
               <SelectContent>
@@ -267,14 +278,14 @@ export function UsersPage({ search }: { search: UsersSearch }) {
                 variant="ghost"
                 size="sm"
                 onClick={clearFilters}
-                className="h-8 px-2 text-[0.6875rem] text-muted-foreground"
+                className="h-9 px-2 text-[0.6875rem] text-muted-foreground"
               >
                 Reset
               </Button>
             ) : null}
           </div>
           <span className="text-[0.6875rem] text-muted-foreground sm:ml-auto">
-            {data ? `${data.total} ${data.total === 1 ? "user" : "users"}` : "Loading…"}
+            {hasFilters ? "Filtered directory" : "Showing every account"}
           </span>
         </div>
 

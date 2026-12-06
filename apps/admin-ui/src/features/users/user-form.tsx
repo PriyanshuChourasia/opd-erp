@@ -1,6 +1,6 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeftIcon, Loader2Icon } from "lucide-react";
+import { ArrowLeftIcon, Loader2Icon, ShieldCheckIcon, UserRoundIcon } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -136,20 +136,27 @@ export function UserForm({
       <button
         type="button"
         onClick={onCancel}
-        className="inline-flex w-fit items-center gap-1.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex w-fit items-center gap-1.5 text-[0.6875rem] font-semibold text-primary underline-offset-4 transition-colors hover:underline"
       >
         <ArrowLeftIcon className="size-3.5" /> {isEdit ? "Back to user" : "Back to users"}
       </button>
 
       <div className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Card>
-          <CardHeader>
-            <CardTitle>{isEdit ? "Account details" : "New account"}</CardTitle>
-            <p className="text-[0.6875rem] text-muted-foreground">
-              {isEdit ? "Update profile and sign-in state." : "Create a user with a password."}
-            </p>
+          <CardHeader className="border-b border-border/70 pb-4">
+            <div className="flex items-start gap-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/10 bg-accent/60 text-primary">
+                <UserRoundIcon className="size-4" />
+              </span>
+              <div>
+                <CardTitle>{isEdit ? "Account details" : "New account"}</CardTitle>
+                <p className="mt-1 text-[0.6875rem] text-muted-foreground">
+                  {isEdit ? "Update profile and sign-in state." : "Create a user with a password."}
+                </p>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="flex flex-col gap-5">
+          <CardContent className="flex flex-col gap-5 pt-5">
             {formError ? (
               <div
                 role="alert"
@@ -176,7 +183,7 @@ export function UserForm({
                 <Input
                   id="user-email"
                   type="email"
-                  placeholder="alex@company.com"
+                  placeholder="alex@organization.org"
                   autoComplete="off"
                   aria-invalid={Boolean(errors.email)}
                   {...register("email")}
@@ -240,10 +247,20 @@ export function UserForm({
         </Card>
 
         <Card>
-          <CardHeader>
-            <CardTitle>Role assignment</CardTitle>
+          <CardHeader className="border-b border-border/70 pb-4">
+            <div className="flex items-start gap-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/10 bg-accent/60 text-primary">
+                <ShieldCheckIcon className="size-4" />
+              </span>
+              <div>
+                <CardTitle>Role assignment</CardTitle>
+                <p className="mt-1 text-[0.6875rem] text-muted-foreground">
+                  Grant access through reusable policies.
+                </p>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+          <CardContent className="flex flex-col gap-3 pt-5">
             {!canAssignRoles ? (
               <p className="text-[0.6875rem] leading-relaxed text-muted-foreground">
                 Your account cannot assign roles. Existing roles stay unchanged.
@@ -268,7 +285,13 @@ export function UserForm({
                       render={({ field }) => {
                         const checked = field.value.includes(role.id);
                         return (
-                          <div className="flex items-start gap-2.5">
+                          <div
+                            className={
+                              checked
+                                ? "flex items-start gap-2.5 rounded-xl border border-primary/20 bg-accent/40 px-3 py-2.5"
+                                : "flex items-start gap-2.5 rounded-xl border border-border/80 bg-card px-3 py-2.5 transition-colors hover:bg-muted/35"
+                            }
+                          >
                             <Checkbox
                               id={id}
                               checked={checked}
@@ -279,12 +302,13 @@ export function UserForm({
                                     : field.value.filter((roleId) => roleId !== role.id),
                                 )
                               }
+                              className="mt-0.5"
                             />
-                            <label htmlFor={id} className="min-w-0 cursor-pointer">
+                            <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
                               <span className="block text-[0.75rem] font-medium">
                                 {role.display_name || role.name}
                               </span>
-                              <span className="mt-0.5 block text-[0.625rem] text-muted-foreground">
+                              <span className="mt-0.5 block text-[0.625rem] leading-relaxed text-muted-foreground">
                                 {role.description || `${role.permission_count ?? 0} permissions`}
                               </span>
                             </label>
@@ -308,7 +332,7 @@ export function UserForm({
         </Card>
       </div>
 
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 rounded-2xl border border-border bg-card p-3 shadow-card">
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>

@@ -2,11 +2,11 @@ import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const TONES = [
-  "bg-indigo-500/12 text-indigo-600 dark:text-indigo-300",
-  "bg-teal-500/12 text-teal-700 dark:text-teal-300",
-  "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  "bg-rose-500/12 text-rose-700 dark:text-rose-300",
-  "bg-slate-500/12 text-slate-700 dark:text-slate-300",
+  "bg-primary/10 text-primary",
+  "bg-accent text-accent-foreground",
+  "bg-clinical-blue-soft text-clinical-blue",
+  "bg-warning-soft text-warning",
+  "bg-muted text-muted-foreground",
 ] as const;
 
 function toneFor(name: string): string {
@@ -36,7 +36,7 @@ export function UserAvatar({
     <span
       aria-hidden
       className={cn(
-        "inline-grid shrink-0 place-items-center rounded-full font-semibold tracking-wide ring-1 ring-inset ring-black/[0.04] dark:ring-white/[0.06]",
+        "inline-grid shrink-0 place-items-center rounded-full font-semibold tracking-wide ring-1 ring-inset ring-primary/10",
         sizeClass,
         toneFor(name),
         className,

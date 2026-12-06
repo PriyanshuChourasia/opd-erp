@@ -49,7 +49,7 @@ class RoleController extends Controller
 
         // Creating a role is separate from granting capabilities: without this guard a
         // caller with roles.create could mint an administrator-equivalent role.
-        if (! empty($permissions) && ! $request->user()->can('roles.permissions.sync')) {
+        if (! empty($permissions) && ! $request->user()->hasPermission('roles.permissions.sync')) {
             return response()->json([
                 'status' => 'error',
                 'code' => 'ROLE_ASSIGNMENT_FORBIDDEN',

@@ -11,7 +11,7 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex h-8 w-fit items-center gap-1 rounded-lg border border-border bg-muted/60 p-0.5",
+        "inline-flex h-9 w-fit items-center gap-1 rounded-xl border border-border bg-muted/60 p-0.5",
         className,
       )}
       {...props}
@@ -26,8 +26,8 @@ function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors outline-none",
-        "data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-card",
+        "inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors outline-none",
+        "data-[state=active]:bg-accent data-[state=active]:text-accent-foreground data-[state=active]:shadow-card",
         "focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
         className,
       )}

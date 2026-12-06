@@ -28,7 +28,7 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="h-9 gap-2 px-1.5 sm:pr-2"
+          className="h-10 gap-2 px-1.5 hover:bg-accent/45 sm:pr-2"
           aria-label="Open account menu"
         >
           <UserAvatar name={session.user.name} size="md" />
@@ -36,7 +36,7 @@ export function UserMenu() {
             <span className="block max-w-32 truncate text-[0.75rem] leading-4 font-medium">
               {session.user.name}
             </span>
-            <span className="block max-w-32 truncate text-[0.625rem] leading-3 text-muted-foreground">
+            <span className="block max-w-32 truncate text-[0.625rem] leading-3 text-primary/80">
               {primaryRole}
             </span>
           </span>

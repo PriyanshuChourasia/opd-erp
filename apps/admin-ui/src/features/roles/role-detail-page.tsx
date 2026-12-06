@@ -1,6 +1,12 @@
 import * as React from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeftIcon, KeyRoundIcon, Trash2Icon, UsersRoundIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  KeyRoundIcon,
+  ShieldCheckIcon,
+  Trash2Icon,
+  UsersRoundIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -37,18 +43,23 @@ function groupByResource(permissions: Permission[]): Array<[string, Permission[]
 function ReadOnlyPermissions({ permissions }: { permissions: Permission[] }) {
   const groups = groupByResource(permissions);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {groups.map(([resource, list]) => (
-        <div key={resource}>
-          <p className="text-[0.625rem] font-semibold tracking-wide text-muted-foreground uppercase capitalize">
-            {resource.replace(/[_-]+/g, " ")}
-          </p>
+        <div key={resource} className="rounded-xl border border-border/80 bg-muted/20 p-3">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[0.625rem] font-semibold tracking-wide text-muted-foreground uppercase capitalize">
+              {resource.replace(/[_-]+/g, " ")}
+            </p>
+            <Badge variant="default" className="tabular">
+              {list.length}
+            </Badge>
+          </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {list.map((permission) => (
               <Badge
                 key={permission.id}
                 variant="outline"
-                className="font-normal"
+                className="bg-card font-normal"
                 title={permission.description ?? permission.name}
               >
                 {permission.display_name}
@@ -80,7 +91,7 @@ function RoleMembers({ roleId }: { roleId: string }) {
         >
           <UserAvatar name={user.name} />
           <span className="min-w-0">
-            <span className="block truncate text-[0.75rem] font-medium group-hover:underline">
+            <span className="block truncate text-[0.75rem] font-medium group-hover:text-primary">
               {user.name}
             </span>
             <span className="mt-0.5 block truncate text-[0.625rem] text-muted-foreground">
@@ -99,11 +110,18 @@ function RoleMembers({ roleId }: { roleId: string }) {
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-1.5">
-          <UsersRoundIcon className="size-3.5 text-muted-foreground" /> Members
-        </CardTitle>
-        <Badge variant="outline">{membersQuery.data?.total ?? 0}</Badge>
+      <CardHeader className="border-b border-border/70 pb-4">
+        <div>
+          <CardTitle className="flex items-center gap-2">
+            <UsersRoundIcon className="size-4 text-primary" /> Members
+          </CardTitle>
+          <p className="mt-1 text-[0.6875rem] text-muted-foreground">
+            People who currently hold this role.
+          </p>
+        </div>
+        <Badge variant="accent" className="tabular">
+          {membersQuery.data?.total ?? 0}
+        </Badge>
       </CardHeader>
       {membersQuery.isError ? (
         <div className="p-4">
@@ -157,8 +175,8 @@ export function RoleDetailPage({ roleId }: { roleId: string }) {
   if (roleQuery.isPending) {
     return (
       <div className="flex flex-col gap-5">
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-72 w-full" />
+        <Skeleton className="h-20 w-full rounded-2xl" />
+        <Skeleton className="h-72 w-full rounded-2xl" />
       </div>
     );
   }
@@ -191,7 +209,7 @@ export function RoleDetailPage({ roleId }: { roleId: string }) {
     <div className="animate-fade-up flex flex-col gap-5">
       <Link
         to="/roles"
-        className="inline-flex w-fit items-center gap-1.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex w-fit items-center gap-1.5 text-[0.6875rem] font-semibold text-primary underline-offset-4 transition-colors hover:underline"
       >
         <ArrowLeftIcon className="size-3.5" /> All roles
       </Link>
@@ -203,8 +221,14 @@ export function RoleDetailPage({ roleId }: { roleId: string }) {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <RoleTypeBadge isSystem={role.is_system} />
-            <Badge variant="default">{role.permission_count ?? role.permissions.length} permissions</Badge>
-            <Badge variant="default">{role.member_count ?? 0} members</Badge>
+            <Badge variant="accent">
+              {role.permission_count ?? role.permissions.length}{" "}
+              {(role.permission_count ?? role.permissions.length) === 1 ? "permission" : "permissions"}
+            </Badge>
+            <Badge variant="outline">
+              {role.member_count ?? 0}{" "}
+              {(role.member_count ?? 0) === 1 ? "member" : "members"}
+            </Badge>
             {canDelete && !role.is_system ? (
               <ConfirmDialog
                 trigger={
@@ -226,8 +250,18 @@ export function RoleDetailPage({ roleId }: { roleId: string }) {
       {role.is_system ? (
         <div className="grid items-start gap-4 xl:grid-cols-[1fr_1.3fr]">
           <Card>
-            <CardHeader>
-              <CardTitle>Role details</CardTitle>
+            <CardHeader className="border-b border-border/70 pb-4">
+              <div className="flex items-start gap-2.5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/10 bg-accent/60 text-primary">
+                  <ShieldCheckIcon className="size-4" />
+                </span>
+                <div>
+                  <CardTitle>Role details</CardTitle>
+                  <p className="mt-1 text-[0.6875rem] text-muted-foreground">
+                    Identity and protection state for this policy.
+                  </p>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <div>
@@ -252,12 +286,17 @@ export function RoleDetailPage({ roleId }: { roleId: string }) {
           </Card>
 
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-1.5">
-                <KeyRoundIcon className="size-3.5 text-muted-foreground" /> Permissions
-              </CardTitle>
+            <CardHeader className="border-b border-border/70 pb-4">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <KeyRoundIcon className="size-4 text-primary" /> Permissions
+                </CardTitle>
+                <p className="mt-1 text-[0.6875rem] text-muted-foreground">
+                  Read-only capabilities granted by this system role.
+                </p>
+              </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-5">
               <ReadOnlyPermissions permissions={role.permissions} />
             </CardContent>
           </Card>
@@ -273,8 +312,18 @@ export function RoleDetailPage({ roleId }: { roleId: string }) {
       ) : (
         <div className="grid items-start gap-4 xl:grid-cols-[1fr_1.3fr]">
           <Card>
-            <CardHeader>
-              <CardTitle>Role details</CardTitle>
+            <CardHeader className="border-b border-border/70 pb-4">
+              <div className="flex items-start gap-2.5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/10 bg-accent/60 text-primary">
+                  <ShieldCheckIcon className="size-4" />
+                </span>
+                <div>
+                  <CardTitle>Role details</CardTitle>
+                  <p className="mt-1 text-[0.6875rem] text-muted-foreground">
+                    Identity and protection state for this policy.
+                  </p>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <div>
@@ -290,12 +339,17 @@ export function RoleDetailPage({ roleId }: { roleId: string }) {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-1.5">
-                <KeyRoundIcon className="size-3.5 text-muted-foreground" /> Permissions
-              </CardTitle>
+            <CardHeader className="border-b border-border/70 pb-4">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <KeyRoundIcon className="size-4 text-primary" /> Permissions
+                </CardTitle>
+                <p className="mt-1 text-[0.6875rem] text-muted-foreground">
+                  Capabilities currently attached to this role.
+                </p>
+              </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-5">
               <ReadOnlyPermissions permissions={role.permissions} />
             </CardContent>
           </Card>

@@ -4,11 +4,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Admin UI design system.
+ * Sonoscan clinical design system.
  *
- * A crisp, quiet control plane: near-white work surfaces, graphite type,
- * hairline borders and a single indigo signal colour. Dark mode swaps the
- * paper for a deep graphite without changing the information hierarchy.
+ * White clinical surfaces on a pale mint wash, deep teal type and a single
+ * medical-teal action colour. Blue and amber are reserved for information and
+ * warnings, never decoration. The dark theme is a deep clinical night shift
+ * rather than a generic black interface.
  */
 @theme inline {
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -35,12 +36,20 @@
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-border: var(--sidebar-border);
+  --color-clinical: var(--clinical);
+  --color-clinical-deep: var(--clinical-deep);
+  --color-clinical-blue: var(--clinical-blue);
+  --color-clinical-blue-soft: var(--clinical-blue-soft);
+  --color-clinical-mint: var(--clinical-mint);
+  --color-clinical-pale: var(--clinical-pale);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -53,10 +62,12 @@
   --radius-lg: 0.625rem;
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
 
-  --shadow-card: 0 1px 2px rgb(16 18 24 / 0.04), 0 1px 1px rgb(16 18 24 / 0.02);
-  --shadow-float: 0 16px 40px -12px rgb(16 18 24 / 0.18), 0 2px 8px -2px rgb(16 18 24 / 0.08);
-  --shadow-panel: 0 24px 70px -24px rgb(16 18 24 / 0.35);
+  --shadow-card: 0 1px 2px rgb(15 118 110 / 0.035), 0 1px 1px rgb(22 50 58 / 0.02);
+  --shadow-float: 0 18px 44px -16px rgb(9 62 60 / 0.18), 0 3px 10px -3px rgb(9 62 60 / 0.06);
+  --shadow-panel: 0 28px 80px -28px rgb(7 48 46 / 0.32);
+  --shadow-ring: 0 0 0 1px rgb(15 118 110 / 0.12);
 
   --breakpoint-xs: 26rem;
 
@@ -67,73 +78,89 @@
 }
 
 :root {
-  --background: #f6f7f9;
-  --foreground: #15161a;
+  --background: #f0f9f8;
+  --foreground: #16323a;
   --card: #ffffff;
-  --card-foreground: #15161a;
+  --card-foreground: #16323a;
   --popover: #ffffff;
-  --popover-foreground: #15161a;
-  --primary: #18181b;
-  --primary-foreground: #fafafa;
-  --secondary: #eff0f3;
-  --secondary-foreground: #27272a;
-  --muted: #f1f2f5;
-  --muted-foreground: #6b7280;
-  --accent: #eef0ff;
-  --accent-foreground: #3730a3;
-  --accent-strong: #4f46e5;
+  --popover-foreground: #16323a;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #e7f4f1;
+  --secondary-foreground: #115e59;
+  --muted: #f2f8f7;
+  --muted-foreground: #5c7079;
+  --accent: #d1fae5;
+  --accent-foreground: #115e59;
+  --accent-strong: #0f766e;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --success: #15803d;
-  --success-soft: #ecfdf3;
+  --success-soft: #eaf8ef;
   --warning: #b45309;
-  --warning-soft: #fffbeb;
-  --border: #e5e7eb;
-  --input: #dfe1e7;
-  --ring: #6366f1;
-  --sidebar: #fbfbfc;
-  --sidebar-foreground: #3f3f46;
-  --sidebar-border: #e9eaee;
-  --chart-1: #6366f1;
-  --chart-2: #14b8a6;
-  --chart-3: #f59e0b;
-  --chart-4: #f43f5e;
+  --warning-soft: #fff8ed;
+  --info: #2563eb;
+  --info-soft: #eff6ff;
+  --border: #dce7e8;
+  --input: #c9dddd;
+  --ring: #0f766e;
+  --sidebar: #f8fcfb;
+  --sidebar-foreground: #33555c;
+  --sidebar-border: #dce7e8;
+  --clinical: #0f766e;
+  --clinical-deep: #115e59;
+  --clinical-blue: #2563eb;
+  --clinical-blue-soft: #eff6ff;
+  --clinical-mint: #d1fae5;
+  --clinical-pale: #f0f9f8;
+  --chart-1: #0f766e;
+  --chart-2: #2563eb;
+  --chart-3: #d97706;
+  --chart-4: #0ea5a4;
   --chart-5: #64748b;
   color-scheme: light;
 }
 
 .dark {
-  --background: #0b0c10;
-  --foreground: #f4f4f5;
-  --card: #121318;
-  --card-foreground: #f4f4f5;
-  --popover: #15161c;
-  --popover-foreground: #f4f4f5;
-  --primary: #fafafa;
-  --primary-foreground: #18181b;
-  --secondary: #191b21;
-  --secondary-foreground: #e4e4e7;
-  --muted: #17181e;
-  --muted-foreground: #9ca3af;
-  --accent: #1e1b4b;
-  --accent-foreground: #c7d2fe;
-  --accent-strong: #818cf8;
+  --background: #06171a;
+  --foreground: #e8f4f2;
+  --card: #0b2327;
+  --card-foreground: #e8f4f2;
+  --popover: #0d282d;
+  --popover-foreground: #e8f4f2;
+  --primary: #2dd4bf;
+  --primary-foreground: #042f2c;
+  --secondary: #103138;
+  --secondary-foreground: #ccfbf1;
+  --muted: #0f2b30;
+  --muted-foreground: #9abab8;
+  --accent: #123c3b;
+  --accent-foreground: #99f6e4;
+  --accent-strong: #5eead4;
   --destructive: #f87171;
-  --destructive-foreground: #170606;
+  --destructive-foreground: #2b0a0a;
   --success: #4ade80;
-  --success-soft: #082016;
+  --success-soft: #072b1b;
   --warning: #fbbf24;
-  --warning-soft: #221806;
-  --border: #24262e;
-  --input: #2b2e37;
-  --ring: #818cf8;
-  --sidebar: #0e0f13;
-  --sidebar-foreground: #c4c4cc;
-  --sidebar-border: #20222a;
-  --chart-1: #818cf8;
-  --chart-2: #2dd4bf;
+  --warning-soft: #2a210b;
+  --info: #60a5fa;
+  --info-soft: #0b1f38;
+  --border: #1a3a3f;
+  --input: #24494f;
+  --ring: #5eead4;
+  --sidebar: #071e22;
+  --sidebar-foreground: #b8d6d3;
+  --sidebar-border: #153338;
+  --clinical: #2dd4bf;
+  --clinical-deep: #99f6e4;
+  --clinical-blue: #60a5fa;
+  --clinical-blue-soft: #0b1f38;
+  --clinical-mint: #123c3b;
+  --clinical-pale: #06171a;
+  --chart-1: #2dd4bf;
+  --chart-2: #60a5fa;
   --chart-3: #fbbf24;
-  --chart-4: #fb7185;
+  --chart-4: #5eead4;
   --chart-5: #94a3b8;
   color-scheme: dark;
 }
@@ -152,6 +179,12 @@
   body {
     min-width: 320px;
     background-color: var(--background);
+    background-image: radial-gradient(
+      ellipse 92% 52% at 50% -14%,
+      color-mix(in srgb, var(--accent) 42%, transparent),
+      transparent 72%
+    );
+    background-attachment: fixed;
     color: var(--foreground);
     font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04", "ss01";
@@ -171,7 +204,7 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--ring) 24%, transparent);
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
   }
 
   :focus-visible {
@@ -208,11 +241,11 @@
     border: 3px solid transparent;
     border-radius: 999px;
     background-clip: padding-box;
-    background-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+    background-color: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+    background-color: color-mix(in srgb, var(--primary) 48%, transparent);
   }
 }
 
@@ -244,10 +277,10 @@
 
   .text-eyebrow {
     font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
+    font-weight: 650;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--muted-foreground);
+    color: var(--primary);
   }
 
   .tabular {
@@ -257,15 +290,46 @@
 
   .grid-paper {
     background-image:
-      linear-gradient(to right, color-mix(in srgb, var(--border) 72%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--border) 72%, transparent) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 20%, transparent 78%);
+      linear-gradient(to right, color-mix(in srgb, var(--border) 78%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--border) 78%, transparent) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 82% 72% at 42% 36%, black 16%, transparent 80%);
   }
 
   .dot-paper {
-    background-image: radial-gradient(color-mix(in srgb, var(--muted-foreground) 28%, transparent) 0.8px, transparent 0.8px);
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--primary) 26%, transparent) 0.8px,
+      transparent 0.8px
+    );
     background-size: 18px 18px;
+  }
+
+  .clinical-sidebar {
+    background-image:
+      radial-gradient(
+        ellipse 80% 32% at 50% 0%,
+        color-mix(in srgb, var(--accent) 48%, transparent),
+        transparent 74%
+      ),
+      radial-gradient(
+        circle at 100% 100%,
+        color-mix(in srgb, var(--clinical-blue) 5%, transparent),
+        transparent 38%
+      );
+  }
+
+  .clinical-hero {
+    background-image:
+      radial-gradient(
+        ellipse 70% 95% at 100% 0%,
+        color-mix(in srgb, var(--accent) 72%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 60% 90% at 0% 100%,
+        color-mix(in srgb, var(--clinical-blue) 6%, transparent),
+        transparent 70%
+      );
   }
 
   .scrollbar-none {
@@ -280,7 +344,7 @@
     background: linear-gradient(
       90deg,
       var(--muted) 25%,
-      color-mix(in srgb, var(--muted-foreground) 12%, var(--muted)) 37%,
+      color-mix(in srgb, var(--primary) 7%, var(--muted)) 37%,
       var(--muted) 63%
     );
     background-size: 400% 100%;
@@ -319,7 +383,7 @@
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 35%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 32%, transparent);
   }
   60% {
     box-shadow: 0 0 0 6px transparent;

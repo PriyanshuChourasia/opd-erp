@@ -16,8 +16,8 @@ export function UserStatusBadge({ isActive }: { isActive: boolean }) {
 
 export function RoleTypeBadge({ isSystem }: { isSystem: boolean }) {
   return isSystem ? (
-    <Badge variant="outline">System</Badge>
+    <Badge variant="accent">System</Badge>
   ) : (
-    <Badge variant="default">Custom</Badge>
+    <Badge variant="outline">Custom</Badge>
   );
 }

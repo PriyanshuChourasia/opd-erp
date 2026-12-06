@@ -106,7 +106,7 @@ class AuthApiTest extends TestCase
             ]);
 
         $token = $response->json('data.token');
-        $meResponse = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $meResponse = $this->withHeader('Authorization', 'Bearer '.$token)
             ->getJson('/api/auth/me');
         $meResponse->assertStatus(200)
             ->assertJson([
@@ -150,7 +150,7 @@ class AuthApiTest extends TestCase
 
         $token = $user->createToken('test')->plainTextToken;
 
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->getJson('/api/auth/me');
 
         $response->assertStatus(200)
@@ -183,7 +183,7 @@ class AuthApiTest extends TestCase
 
         $token = $user->createToken('test')->plainTextToken;
 
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson('/api/auth/logout');
 
         $response->assertStatus(200)
@@ -221,7 +221,7 @@ class AuthApiTest extends TestCase
         ]);
 
         $token = 'test-reset-token';
-        cache()->put('password_reset:' . $token, ['email' => 'reset@sonoscan.local'], now()->addMinutes(60));
+        cache()->put('password_reset:'.$token, ['email' => 'reset@sonoscan.local'], now()->addMinutes(60));
 
         $response = $this->postJson('/api/auth/reset-password', [
             'token' => $token,

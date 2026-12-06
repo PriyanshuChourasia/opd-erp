@@ -50,7 +50,10 @@ return [
     |
     */
 
-    'expiration' => (int) env('SANCTUM_TOKEN_EXPIRATION_MINUTES', 10080), // 7 days default
+    // The Admin UI authenticates with personal access tokens (Bearer) and never
+    // relies on stateful cookie sessions. Tokens expire after one work day by
+    // default and are revoked explicitly on logout.
+    'expiration' => (int) env('SANCTUM_TOKEN_EXPIRATION_MINUTES', 480), // 8 hours
 
     /*
     |--------------------------------------------------------------------------

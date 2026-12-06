@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class RoleSeeder extends Seeder
 {
@@ -64,6 +65,7 @@ class RoleSeeder extends Seeder
         if ($exists) {
             $role = Role::where('name', $name)->first();
             $role->permissions()->sync($permissions);
+
             return $role;
         }
         $role = new Role([
@@ -74,10 +76,11 @@ class RoleSeeder extends Seeder
             'is_system' => $isSystem,
         ]);
         if (empty($role->id)) {
-            $role->id = (string) \Illuminate\Support\Str::uuid();
+            $role->id = (string) Str::uuid();
         }
         $role->save();
         $role->permissions()->sync($permissions);
+
         return $role;
     }
 }

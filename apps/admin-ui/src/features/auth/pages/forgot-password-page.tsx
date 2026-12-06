@@ -42,9 +42,9 @@ export function ForgotPasswordPage() {
         </span>
         <h1 className="mt-4 text-2xl font-semibold tracking-[-0.035em]">Request received</h1>
         <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted-foreground">
-          In a real deployment, a reset link would be sent to{" "}
-          <span className="font-medium text-foreground">{submittedEmail}</span>. In this demo, no
-          email is sent and no account state changes.
+          If an account exists for{" "}
+          <span className="font-medium text-foreground">{submittedEmail}</span>, a password reset
+          link is on its way. The response is intentionally identical for unknown addresses.
         </p>
         <div className="mt-6 flex flex-col gap-2">
           <Button asChild>
@@ -104,8 +104,7 @@ export function ForgotPasswordPage() {
       </form>
 
       <p className="mt-5 text-[0.625rem] leading-relaxed text-muted-foreground">
-        Demo only. The request does not reveal whether an email is registered, and no message is
-        delivered.
+        For security, the API does not reveal whether an email address is registered.
       </p>
     </div>
   );

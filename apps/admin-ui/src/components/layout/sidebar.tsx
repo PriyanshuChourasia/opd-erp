@@ -1,9 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import {
-  ChevronsLeftIcon,
-  ChevronsRightIcon,
-  CircleDotIcon,
-} from "lucide-react";
+import { ChevronsLeftIcon, ChevronsRightIcon, CircleDotIcon } from "lucide-react";
 
 import {
   Sheet,
@@ -12,6 +8,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { appConfig } from "@/config/site";
 import { useAuthSession } from "@/features/auth/auth-store";
 import { hasPermission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
@@ -88,7 +85,7 @@ function SidebarBody({
         <Link
           to="/dashboard"
           onClick={onNavigate}
-          aria-label="Admin dashboard"
+          aria-label="Sonoscan dashboard"
           className="rounded-md focus-visible:ring-2 focus-visible:ring-ring"
         >
           <BrandLockup collapsed={collapsed} />
@@ -136,22 +133,24 @@ function SidebarBody({
           <Tooltip>
             <TooltipTrigger asChild>
               <span className="grid size-8 place-items-center rounded-lg border border-border bg-card text-success">
-                <CircleDotIcon className="size-3.5 animate-pulse-ring" />
+                <CircleDotIcon className="size-3.5" />
               </span>
             </TooltipTrigger>
-            <TooltipContent side="right">Demo workspace · operational</TooltipContent>
+            <TooltipContent side="right">
+              {session ? "Authenticated session" : "No active session"}
+            </TooltipContent>
           </Tooltip>
         ) : (
           <div className="rounded-lg border border-sidebar-border bg-card px-3 py-2.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[0.6875rem] font-semibold">Acme workspace</p>
+              <p className="text-[0.6875rem] font-semibold">Sonoscan access</p>
               <span className="flex items-center gap-1 text-[0.5625rem] font-medium text-success">
                 <span className="size-1.5 rounded-full bg-success" />
-                Demo
+                Live API
               </span>
             </div>
             <p className="mt-0.5 text-[0.625rem] text-muted-foreground">
-              Mock data · v0.1.0
+              Sanctum session · v{appConfig.version}
             </p>
           </div>
         )}
@@ -184,9 +183,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => onCollapsedChange(!collapsed)}
-          className={cn(
-            "absolute -right-3 top-[4.25rem] grid size-6 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-card transition-colors hover:text-foreground",
-          )}
+          className="absolute -right-3 top-[4.25rem] grid size-6 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-card transition-colors hover:text-foreground"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? (
@@ -201,7 +198,7 @@ export function Sidebar({
         <SheetContent side="left" className="p-0">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">
-            Primary workspace navigation and account sections.
+            Primary administration navigation and account sections.
           </SheetDescription>
           <SidebarBody collapsed={false} onNavigate={() => onMobileOpenChange(false)} />
         </SheetContent>

@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { UsersPage } from "@/features/users/users-page";
+import { requirePermission } from "@/features/auth/guards";
+import { rolesService } from "@/features/roles/api/roles.service";
 import { usersService } from "@/features/users/api/users.service";
 import { toUserListParams, usersSearchSchema } from "@/features/users/search";
-import { rolesService } from "@/features/roles/api/roles.service";
-import { requirePermission } from "@/features/auth/guards";
+import { UsersPage } from "@/features/users/users-page";
 import { queryKeys } from "@/lib/query-keys";
 
 export const Route = createFileRoute("/_app/users/")({
   validateSearch: (search) => usersSearchSchema.parse(search),
   beforeLoad: ({ location }) => {
-    requirePermission("users.read", location.href);
+    requirePermission("users.view", location.href);
   },
   loaderDeps: ({ search }) => search,
   loader: async ({ context, deps }) => {
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_app/users/")({
         queryFn: () => usersService.list(params),
       }),
       context.queryClient.ensureQueryData({
-        queryKey: queryKeys.roles.list,
+        queryKey: queryKeys.roles.list({}),
         queryFn: () => rolesService.list(),
       }),
     ]);

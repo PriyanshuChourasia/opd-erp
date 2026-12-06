@@ -1,4 +1,5 @@
 import axios from "axios";
+
 import { isRecord } from "@/lib/utils";
 import type { ApiErrorBody } from "@/types/api";
 
@@ -22,15 +23,35 @@ export class ApiError extends Error {
     this.details = options.details;
     this.requestId = options.requestId;
   }
+
+  /** First validation message for a field, if the backend rejected it. */
+  fieldError(field: string): string | undefined {
+    return this.details?.[field]?.[0];
+  }
 }
 
 function readErrorBody(value: unknown): ApiErrorBody | null {
   if (!isRecord(value)) return null;
+
+  const errors = isRecord(value.errors)
+    ? Object.fromEntries(
+        Object.entries(value.errors).map(([field, messages]) => [
+          field,
+          Array.isArray(messages) ? messages.map(String) : [String(messages)],
+        ]),
+      )
+    : undefined;
+
   return {
     code: typeof value.code === "string" ? value.code : undefined,
     message: typeof value.message === "string" ? value.message : undefined,
-    details: isRecord(value.details) ? (value.details as Record<string, string[]>) : undefined,
-    requestId: typeof value.requestId === "string" ? value.requestId : undefined,
+    errors,
+    requestId:
+      typeof value.requestId === "string"
+        ? value.requestId
+        : typeof value.request_id === "string"
+          ? value.request_id
+          : undefined,
   };
 }
 
@@ -52,14 +73,19 @@ export function toApiError(error: unknown): ApiError {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status ?? 0;
     const body = readErrorBody(error.response?.data);
+    const firstValidationError = body?.errors
+      ? Object.values(body.errors).flat()[0]
+      : undefined;
+
     return new ApiError({
       status,
       code: body?.code ?? (status ? `http_${status}` : "network_error"),
       message:
+        (status === 422 ? firstValidationError : undefined) ??
         body?.message ??
         STATUS_MESSAGES[status] ??
         (status ? "The request could not be completed." : "The API is not reachable."),
-      details: body?.details,
+      details: body?.errors,
       requestId: body?.requestId,
     });
   }

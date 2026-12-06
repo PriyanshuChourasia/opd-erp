@@ -3,7 +3,6 @@ import { MenuIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { Notifications } from "./notifications";
 import { UserMenu } from "./user-menu";
 
 export function AppHeader({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
@@ -46,7 +45,6 @@ export function AppHeader({ onOpenMobileNav }: { onOpenMobileNav: () => void }) 
           >
             <SearchIcon />
           </Button>
-          <Notifications />
           <ThemeToggle />
           <span className="mx-1 hidden h-5 w-px bg-border sm:block" />
           <UserMenu />

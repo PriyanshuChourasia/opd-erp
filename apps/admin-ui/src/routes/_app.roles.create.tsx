@@ -5,7 +5,7 @@ import { RoleCreatePage } from "@/features/roles/role-create-page";
 
 export const Route = createFileRoute("/_app/roles/create")({
   beforeLoad: ({ location }) => {
-    requirePermission("roles.manage", location.href);
+    requirePermission("roles.create", location.href);
   },
   component: RoleCreatePage,
 });

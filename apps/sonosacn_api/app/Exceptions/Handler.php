@@ -2,14 +2,18 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Exceptions\NotFoundHttpException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class Handler extends ExceptionHandler
 {
@@ -28,7 +32,7 @@ class Handler extends ExceptionHandler
         });
     }
 
-    protected function apiException(Request $request, Throwable $e): \Illuminate\Http\JsonResponse
+    protected function apiException(Request $request, Throwable $e): JsonResponse
     {
         if ($e instanceof ValidationException) {
             return response()->json([
@@ -66,21 +70,21 @@ class Handler extends ExceptionHandler
             ], 403);
         }
 
-        if ($e instanceof \Illuminate\Auth\Access\AuthorizationException) {
+        if ($e instanceof AuthorizationException) {
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),
             ], 403);
         }
 
-        if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpException) {
+        if ($e instanceof HttpException) {
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),
             ], $e->getStatusCode());
         }
 
-        if ($e instanceof \Illuminate\Http\Exceptions\HttpResponseException) {
+        if ($e instanceof HttpResponseException) {
             return $e->getResponse();
         }
 

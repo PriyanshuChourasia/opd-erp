@@ -2,7 +2,6 @@ import * as React from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowRightIcon,
-  FileUpIcon,
   MoonIcon,
   SearchIcon,
   ShieldPlusIcon,
@@ -12,23 +11,11 @@ import {
 } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { NAV_GROUPS } from "@/config/navigation";
+import { NAV_GROUPS, type NavPath } from "@/config/navigation";
 import { useAuthSession } from "@/features/auth/auth-store";
-import { hasPermission, type Permission } from "@/lib/permissions";
+import { hasPermission } from "@/lib/permissions";
 import { useTheme } from "@/app/theme-provider";
 import { cn } from "@/lib/utils";
-
-type CommandPath =
-  | "/dashboard"
-  | "/users"
-  | "/users/create"
-  | "/roles"
-  | "/roles/create"
-  | "/permissions"
-  | "/documents"
-  | "/documents/upload"
-  | "/storage"
-  | "/settings";
 
 interface CommandItem {
   id: string;
@@ -36,8 +23,8 @@ interface CommandItem {
   hint?: string;
   group: "Navigate" | "Actions";
   icon: LucideIcon;
-  to?: CommandPath;
-  permission?: Permission;
+  to?: NavPath | "/users/create" | "/roles/create";
+  permission?: string;
   action?: () => void;
 }
 
@@ -66,12 +53,12 @@ export function CommandMenu() {
     const actionItems: CommandItem[] = [
       {
         id: "action-new-user",
-        label: "Invite a user",
-        hint: "Empty form",
+        label: "Create a user",
+        hint: "Account & roles",
         group: "Actions",
         icon: UserPlusIcon,
         to: "/users/create",
-        permission: "users.write",
+        permission: "users.create",
       },
       {
         id: "action-new-role",
@@ -80,16 +67,7 @@ export function CommandMenu() {
         group: "Actions",
         icon: ShieldPlusIcon,
         to: "/roles/create",
-        permission: "roles.manage",
-      },
-      {
-        id: "action-upload",
-        label: "Upload a document",
-        hint: "Demo upload",
-        group: "Actions",
-        icon: FileUpIcon,
-        to: "/documents/upload",
-        permission: "documents.upload",
+        permission: "roles.create",
       },
       {
         id: "action-theme",

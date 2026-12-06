@@ -1,30 +1,19 @@
 import {
-  FilesIcon,
-  HardDriveIcon,
   KeyRoundIcon,
   LayoutDashboardIcon,
-  Settings2Icon,
   ShieldCheckIcon,
+  UserRoundIcon,
   UsersRoundIcon,
   type LucideIcon,
 } from "lucide-react";
 
-import type { Permission } from "@/lib/permissions";
-
-export type NavPath =
-  | "/dashboard"
-  | "/users"
-  | "/roles"
-  | "/permissions"
-  | "/documents"
-  | "/storage"
-  | "/settings";
+export type NavPath = "/dashboard" | "/users" | "/roles" | "/permissions" | "/account";
 
 export interface NavItem {
   title: string;
   to: NavPath;
   icon: LucideIcon;
-  permission?: Permission;
+  permission?: string;
   match?: NavPath[];
 }
 
@@ -39,33 +28,21 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [{ title: "Dashboard", to: "/dashboard", icon: LayoutDashboardIcon }],
   },
   {
-    label: "Access",
+    label: "Access control",
     items: [
-      { title: "Users", to: "/users", icon: UsersRoundIcon, permission: "users.read" },
-      { title: "Roles", to: "/roles", icon: ShieldCheckIcon, permission: "roles.read" },
-      { title: "Permissions", to: "/permissions", icon: KeyRoundIcon, permission: "roles.read" },
-    ],
-  },
-  {
-    label: "Content",
-    items: [
+      { title: "Users", to: "/users", icon: UsersRoundIcon, permission: "users.view" },
+      { title: "Roles", to: "/roles", icon: ShieldCheckIcon, permission: "roles.view" },
       {
-        title: "Documents",
-        to: "/documents",
-        icon: FilesIcon,
-        permission: "documents.read",
-      },
-      {
-        title: "Storage",
-        to: "/storage",
-        icon: HardDriveIcon,
-        permission: "storage.read",
+        title: "Permissions",
+        to: "/permissions",
+        icon: KeyRoundIcon,
+        permission: "permissions.view",
       },
     ],
   },
   {
-    label: "System",
-    items: [{ title: "Settings", to: "/settings", icon: Settings2Icon }],
+    label: "Account",
+    items: [{ title: "My account", to: "/account", icon: UserRoundIcon }],
   },
 ];
 

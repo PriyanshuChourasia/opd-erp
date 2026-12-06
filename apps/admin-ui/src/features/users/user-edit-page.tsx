@@ -1,38 +1,46 @@
 import { useNavigate } from "@tanstack/react-router";
 
+import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { useRoles } from "@/features/roles/hooks";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useUser } from "./hooks";
 import { UserForm } from "./user-form";
 
 export function UserEditPage({ userId }: { userId: string }) {
   const navigate = useNavigate();
-  const { data: user } = useUser(userId);
-  const { data: roles } = useRoles();
+  const userQuery = useUser(userId);
 
-  if (!user) {
-    return <p className="py-20 text-center text-sm text-muted-foreground">User not found.</p>;
+  if (userQuery.isPending) {
+    return (
+      <div className="flex flex-col gap-5">
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+
+  if (userQuery.isError || !userQuery.data) {
+    return (
+      <ErrorState
+        error={userQuery.error}
+        title="Could not load this user"
+        onRetry={() => void userQuery.refetch()}
+      />
+    );
   }
 
   return (
-    <div className="animate-fade-up">
+    <div className="animate-fade-up flex flex-col gap-5">
       <PageHeader
-        eyebrow="Access · Edit user"
-        title={`Edit ${user.name}`}
-        description="Update profile details or reassign the account role. Changes are applied to the mock directory."
+        eyebrow="Account"
+        title={`Edit ${userQuery.data.name}`}
+        description="Update profile details, reset the password or adjust sign-in state."
       />
-      <div className="mt-5">
-        <UserForm
-          user={user}
-          roles={roles}
-          onCancel={() =>
-            void navigate({ to: "/users/$userId", params: { userId: user.id } })
-          }
-          onSuccess={(saved) =>
-            void navigate({ to: "/users/$userId", params: { userId: saved.id } })
-          }
-        />
-      </div>
+      <UserForm
+        user={userQuery.data}
+        onCancel={() => void navigate({ to: "/users/$userId", params: { userId } })}
+        onSuccess={() => void navigate({ to: "/users/$userId", params: { userId } })}
+      />
     </div>
   );
 }

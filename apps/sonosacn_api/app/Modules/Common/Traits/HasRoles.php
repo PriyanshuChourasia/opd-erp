@@ -4,11 +4,13 @@ namespace App\Modules\Common\Traits;
 
 use App\Models\Permission;
 use App\Models\Role;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Collection;
 
 trait HasRoles
 {
-    public function roles(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function roles(): BelongsToMany
     {
         return $this->morphToMany(
             Role::class,
@@ -19,7 +21,7 @@ trait HasRoles
         );
     }
 
-    public function permissions(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+    public function permissions(): MorphToMany
     {
         return $this->morphToMany(
             Permission::class,

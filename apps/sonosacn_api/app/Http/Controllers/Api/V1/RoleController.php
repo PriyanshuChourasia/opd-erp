@@ -9,6 +9,7 @@ use App\Http\Requests\Roles\UpdateRoleRequest;
 use App\Http\Resources\PermissionCollection;
 use App\Http\Resources\RoleCollection;
 use App\Http\Resources\RoleResource;
+use App\Http\Resources\UserCollection;
 use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Http\JsonResponse;
@@ -36,7 +37,7 @@ class RoleController extends Controller
             $query->where('is_system', $request->query('status') === 'system');
         }
 
-        $roles = $query->withCount('permissions')->orderBy('name')->paginate($perPage);
+        $roles = $query->withCount(['permissions', 'users'])->orderBy('name')->paginate($perPage);
 
         return new RoleCollection($roles);
     }
@@ -45,6 +46,16 @@ class RoleController extends Controller
     {
         $data = $request->validated();
         $permissions = $data['permissions'] ?? [];
+
+        // Creating a role is separate from granting capabilities: without this guard a
+        // caller with roles.create could mint an administrator-equivalent role.
+        if (! empty($permissions) && ! $request->user()->can('roles.permissions.sync')) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 'ROLE_ASSIGNMENT_FORBIDDEN',
+                'message' => 'You cannot create a role with permissions beyond your own scope.',
+            ], 403);
+        }
 
         $role = Role::create($data);
 
@@ -61,7 +72,7 @@ class RoleController extends Controller
 
     public function show(Request $request, string $id): JsonResponse
     {
-        $role = Role::findOrFail($id);
+        $role = Role::withCount('users')->findOrFail($id);
 
         return response()->json([
             'status' => 'success',
@@ -110,6 +121,18 @@ class RoleController extends Controller
                 ? "Role deleted. It was detached from {$assignedUsers} user(s)."
                 : 'Role deleted successfully.',
         ]);
+    }
+
+    public function users(Request $request, string $id): UserCollection
+    {
+        $role = Role::findOrFail($id);
+
+        $perPage = min((int) $request->query('per_page', 15), 100);
+        $perPage = max($perPage, 1);
+
+        $users = $role->users()->with('roles')->orderBy('name')->paginate($perPage);
+
+        return new UserCollection($users);
     }
 
     public function permissions(Request $request, string $id): PermissionCollection

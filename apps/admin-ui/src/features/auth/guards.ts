@@ -1,6 +1,6 @@
 import { redirect } from "@tanstack/react-router";
 
-import { hasPermission, type Permission } from "@/lib/permissions";
+import { hasPermission } from "@/lib/permissions";
 import { authStore } from "./auth-store";
 import type { AuthSession } from "./types";
 
@@ -21,7 +21,7 @@ export function requireSession(href: string): AuthSession {
   return session;
 }
 
-export function requirePermission(permission: Permission, href: string): AuthSession {
+export function requirePermission(permission: string, href: string): AuthSession {
   const session = requireSession(href);
   if (!hasPermission(session.user.permissions, permission)) {
     throw redirect({ to: "/forbidden" });

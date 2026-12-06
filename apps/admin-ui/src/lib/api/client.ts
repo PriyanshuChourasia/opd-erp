@@ -4,18 +4,18 @@ import { apiConfig } from "@/config/site";
 import { toApiError } from "./errors";
 
 let accessTokenProvider: (() => string | undefined) | undefined;
+let unauthorizedHandler: (() => void) | undefined;
 
 /**
- * Auth state owns the token lifecycle. The API layer only asks for a token;
- * it never reads browser storage. In the eventual cookie-session architecture
- * this provider can remain unset and `withCredentials` carries the session.
+ * Authentication state owns the token lifecycle. The API layer only asks for a
+ * token; it never reads browser storage.
  */
 export function setAccessTokenProvider(provider: () => string | undefined) {
   accessTokenProvider = provider;
 }
 
-export function clearAccessTokenProvider() {
-  accessTokenProvider = undefined;
+export function setUnauthorizedHandler(handler: () => void) {
+  unauthorizedHandler = handler;
 }
 
 function requestId(): string {
@@ -27,7 +27,7 @@ function requestId(): string {
 
 export const apiClient = axios.create({
   baseURL: apiConfig.baseUrl,
-  withCredentials: true,
+  withCredentials: false,
   timeout: 20_000,
   headers: {
     Accept: "application/json",
@@ -45,7 +45,13 @@ apiClient.interceptors.request.use((config) => {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: unknown) => Promise.reject(toApiError(error)),
+  (error: unknown) => {
+    const apiError = toApiError(error);
+    if (apiError.status === 401) {
+      unauthorizedHandler?.();
+    }
+    return Promise.reject(apiError);
+  },
 );
 
 export async function apiGet<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
@@ -59,6 +65,15 @@ export async function apiPost<T, TBody>(
   config?: AxiosRequestConfig,
 ): Promise<T> {
   const response = await apiClient.post<T>(url, body, config);
+  return response.data;
+}
+
+export async function apiPut<T, TBody>(
+  url: string,
+  body: TBody,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  const response = await apiClient.put<T>(url, body, config);
   return response.data;
 }
 

@@ -1,62 +1,74 @@
-import { Link } from "@tanstack/react-router";
-import {
-  ChevronRightIcon,
-  KeyRoundIcon,
-  PlusIcon,
-  ShieldCheckIcon,
-  UsersRoundIcon,
-} from "lucide-react";
+import * as React from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { MoreHorizontalIcon, PlusIcon, SearchIcon, ShieldIcon, XIcon } from "lucide-react";
 
-import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RoleTypeBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import { useCan } from "@/features/auth/use-can";
-import { formatRelativeTime } from "@/lib/format";
-import { ALL_PERMISSIONS } from "@/lib/permissions";
+import { formatDate } from "@/lib/format";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useRoles } from "./hooks";
 import type { Role } from "./types";
 
-export function RolesPage() {
-  const canManage = useCan("roles.manage");
-  const { data: roles } = useRoles();
-  const memberCount = roles.reduce((sum, role) => sum + role.memberCount, 0);
+export function RolesPage({ search }: { search: { q?: string } }) {
+  const navigate = useNavigate({ from: "/roles/" });
+  const canCreate = useCan("roles.create");
+  const [query, setQuery] = React.useState(search.q ?? "");
+  const debouncedQuery = useDebouncedValue(query, 300);
+  const rolesQuery = useRoles({ search: search.q });
+
+  React.useEffect(() => {
+    setQuery(search.q ?? "");
+  }, [search.q]);
+
+  React.useEffect(() => {
+    const current = search.q ?? "";
+    if (debouncedQuery === current) return;
+    void navigate({
+      search: (previous) => ({ ...previous, q: debouncedQuery || undefined }),
+      replace: true,
+    });
+  }, [debouncedQuery, navigate, search.q]);
 
   const columns: DataTableColumn<Role>[] = [
     {
-      id: "name",
+      id: "role",
       header: "Role",
       cell: (role) => (
-        <Link
-          to="/roles/$roleId"
-          params={{ roleId: role.id }}
-          className="group flex min-w-0 items-start gap-2.5"
-        >
-          <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-muted/50 text-muted-foreground group-hover:text-foreground">
-            <ShieldCheckIcon className="size-4" />
+        <Link to="/roles/$roleId" params={{ roleId: role.id }} className="group block min-w-0">
+          <span className="flex items-center gap-2">
+            <span className="block truncate text-[0.8125rem] font-medium group-hover:underline">
+              {role.display_name || role.name}
+            </span>
+            <RoleTypeBadge isSystem={role.is_system} />
           </span>
-          <span className="min-w-0">
-            <span className="flex items-center gap-1.5">
-              <span className="truncate text-[0.75rem] font-medium group-hover:underline">
-                {role.name}
-              </span>
-              {role.isSystem ? <Badge variant="outline">System</Badge> : null}
-            </span>
-            <span className="mt-0.5 block max-w-md truncate text-[0.6875rem] text-muted-foreground">
-              {role.description}
-            </span>
+          <span className="mt-0.5 block truncate font-mono text-[0.625rem] text-muted-foreground">
+            {role.name}
           </span>
         </Link>
       ),
     },
     {
-      id: "members",
-      header: "Members",
+      id: "description",
+      header: "Description",
+      headerClassName: "hidden md:table-cell",
+      className: "hidden md:table-cell",
       cell: (role) => (
-        <span className="inline-flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
-          <UsersRoundIcon className="size-3.5" />
-          {role.memberCount}
+        <span className="line-clamp-1 max-w-md text-[0.6875rem] text-muted-foreground">
+          {role.description || "—"}
         </span>
       ),
     },
@@ -64,57 +76,75 @@ export function RolesPage() {
       id: "permissions",
       header: "Permissions",
       cell: (role) => (
-        <span className="inline-flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
-          <KeyRoundIcon className="size-3.5" />
-          {role.permissions.includes("*")
-            ? `All ${ALL_PERMISSIONS.length}`
-            : role.permissions.length}
+        <Badge variant="outline" className="font-normal tabular">
+          {role.permission_count ?? 0}
+        </Badge>
+      ),
+    },
+    {
+      id: "members",
+      header: "Members",
+      headerClassName: "hidden sm:table-cell",
+      className: "hidden sm:table-cell",
+      cell: (role) => (
+        <span className="text-[0.6875rem] text-muted-foreground tabular">
+          {role.member_count ?? 0}
         </span>
       ),
     },
     {
-      id: "updatedAt",
-      header: "Updated",
-      headerClassName: "hidden md:table-cell",
-      className: "hidden md:table-cell",
+      id: "created",
+      header: "Created",
+      headerClassName: "hidden xl:table-cell",
+      className: "hidden xl:table-cell",
       cell: (role) => (
         <span className="text-[0.6875rem] text-muted-foreground">
-          {formatRelativeTime(role.updatedAt)}
+          {role.created_at ? formatDate(role.created_at) : "—"}
         </span>
       ),
     },
     {
-      id: "view",
+      id: "actions",
       header: "",
       headerClassName: "w-10",
       className: "w-10",
       cell: (role) => (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          asChild
-          className="text-muted-foreground"
-          aria-label={`View ${role.name}`}
-        >
-          <Link to="/roles/$roleId" params={{ roleId: role.id }}>
-            <ChevronRightIcon />
-          </Link>
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Actions for ${role.display_name || role.name}`}
+              className="text-muted-foreground"
+            >
+              <MoreHorizontalIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem asChild>
+              <Link to="/roles/$roleId" params={{ roleId: role.id }}>
+                View role
+              </Link>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       ),
     },
   ];
 
+  const data = rolesQuery.data ?? [];
+
   return (
-    <div className="animate-fade-up">
+    <div className="animate-fade-up flex flex-col gap-5">
       <PageHeader
-        eyebrow="Access"
+        eyebrow="Access control"
         title="Roles"
-        description="Reusable access policies that group workspace permissions."
+        description="Compose access from the permission registry. System roles are managed by the application."
         actions={
-          canManage ? (
+          canCreate ? (
             <Button size="sm" asChild>
               <Link to="/roles/create">
-                <PlusIcon /> New role
+                <PlusIcon /> Create role
               </Link>
             </Button>
           ) : (
@@ -123,58 +153,69 @@ export function RolesPage() {
         }
       />
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        {[
-          { label: "Roles", value: roles.length, icon: ShieldCheckIcon },
-          { label: "Assigned members", value: memberCount, icon: UsersRoundIcon },
-          { label: "Permission definitions", value: ALL_PERMISSIONS.length, icon: KeyRoundIcon },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={item.label}
-              className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-card"
-            >
-              <span className="grid size-8 place-items-center rounded-lg border border-border bg-muted/50 text-muted-foreground">
-                <Icon className="size-4" />
-              </span>
-              <div>
-                <p className="text-lg leading-none font-semibold tracking-[-0.03em] tabular">
-                  {item.value}
-                </p>
-                <p className="mt-1 text-[0.6875rem] text-muted-foreground">{item.label}</p>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <Card className="overflow-hidden">
+        <div className="flex flex-col gap-2.5 border-b border-border p-3 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1 sm:max-w-xs">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search roles…"
+              className="h-8 pl-8 text-xs"
+              aria-label="Search roles"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="absolute top-1/2 right-2 grid size-5 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:text-foreground"
+                aria-label="Clear search"
+              >
+                <XIcon className="size-3" />
+              </button>
+            ) : null}
+          </div>
+          <span className="text-[0.6875rem] text-muted-foreground sm:ml-auto">
+            {rolesQuery.isPending ? "Loading…" : `${data.length} ${data.length === 1 ? "role" : "roles"}`}
+          </span>
+        </div>
 
-      <Card className="mt-3 overflow-hidden">
-        <DataTable
-          columns={columns}
-          rows={roles}
-          getRowId={(role) => role.id}
-          caption="Workspace roles"
-          emptyState={
-            <div className="px-6 py-14 text-center">
-              <p className="text-sm font-medium">No roles yet</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Create a role to start grouping permissions.
-              </p>
-            </div>
-          }
-        />
+        {rolesQuery.isError ? (
+          <div className="p-4">
+            <ErrorState error={rolesQuery.error} onRetry={() => void rolesQuery.refetch()} />
+          </div>
+        ) : (
+          <DataTable
+            columns={columns}
+            rows={data}
+            getRowId={(role) => role.id}
+            isLoading={rolesQuery.isPending}
+            caption="Access roles"
+            emptyState={
+              <EmptyState
+                icon={ShieldIcon}
+                title={search.q ? "No roles match that search" : "No roles yet"}
+                description={
+                  search.q
+                    ? "Try a different term to find the role you need."
+                    : "Create a role to group permissions for a set of users."
+                }
+                action={
+                  search.q ? (
+                    <Button variant="outline" size="sm" onClick={() => setQuery("")}>
+                      Clear search
+                    </Button>
+                  ) : canCreate ? (
+                    <Button size="sm" asChild>
+                      <Link to="/roles/create">Create role</Link>
+                    </Button>
+                  ) : undefined
+                }
+              />
+            }
+          />
+        )}
       </Card>
-
-      <div className="mt-4 flex flex-col gap-2 rounded-lg border border-dashed border-border bg-muted/30 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[0.6875rem] leading-relaxed text-muted-foreground">
-          Role changes in this demo are held in memory. The backend must enforce authorization for
-          every API request.
-        </p>
-        <Button variant="outline" size="sm" asChild>
-          <Link to="/permissions">Permission matrix</Link>
-        </Button>
-      </div>
     </div>
   );
 }

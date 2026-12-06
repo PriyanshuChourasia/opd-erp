@@ -1,13 +1,15 @@
 import { z } from "zod";
 
-export const roleFormSchema = z.object({
-  name: z.string().trim().min(2, "Enter a role name").max(40, "Keep the name under 40 characters"),
-  description: z
+export const roleSchema = z.object({
+  name: z
     .string()
     .trim()
-    .min(10, "Describe what this role is for")
-    .max(180, "Keep the description under 180 characters"),
-  permissions: z.array(z.string()).min(1, "Select at least one permission"),
+    .min(2, "Enter an identifier")
+    .max(255)
+    .regex(/^[a-z0-9][a-z0-9._-]*$/, "Use lowercase letters, numbers, dots, dashes or underscores"),
+  displayName: z.string().trim().min(2, "Enter a display name").max(255, "Name is too long"),
+  description: z.string().trim().max(500, "Keep the description under 500 characters").optional(),
+  permissionIds: z.array(z.string()),
 });
 
-export type RoleFormValues = z.infer<typeof roleFormSchema>;
+export type RoleValues = z.infer<typeof roleSchema>;

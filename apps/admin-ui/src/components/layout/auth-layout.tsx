@@ -1,13 +1,26 @@
 import { Outlet } from "@tanstack/react-router";
-import { FilesIcon, KeyRoundIcon, ShieldCheckIcon } from "lucide-react";
+import { KeyRoundIcon, ShieldCheckIcon, UsersRoundIcon } from "lucide-react";
 
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { appConfig } from "@/config/site";
 import { BrandLockup } from "./brand";
 
 const MODULES = [
-  { icon: ShieldCheckIcon, title: "Access control", text: "Users, roles and explicit permission policies." },
-  { icon: FilesIcon, title: "Document operations", text: "Metadata, status and storage visibility." },
-  { icon: KeyRoundIcon, title: "Security posture", text: "Session and policy surfaces ready for the backend." },
+  {
+    icon: UsersRoundIcon,
+    title: "People",
+    text: "Accounts, activation state and the roles they hold.",
+  },
+  {
+    icon: ShieldCheckIcon,
+    title: "Roles & policy",
+    text: "Compose access from an explicit, audited permission set.",
+  },
+  {
+    icon: KeyRoundIcon,
+    title: "Permission registry",
+    text: "System-managed capabilities, grouped by resource.",
+  },
 ];
 
 export function AuthLayout() {
@@ -34,14 +47,13 @@ export function AuthLayout() {
 
         <div className="relative flex flex-1 flex-col justify-center px-10 pb-8 xl:px-16">
           <p className="text-[0.625rem] font-semibold tracking-[0.16em] text-white/40 uppercase">
-            Administrative control plane
+            Administration console
           </p>
           <p className="mt-4 max-w-md text-[2.4rem] leading-[1.06] font-semibold tracking-[-0.045em] text-white xl:text-[2.75rem]">
-            The quiet layer behind every operation.
+            Access, without the guesswork.
           </p>
           <p className="mt-4 max-w-sm text-[0.8125rem] leading-relaxed text-white/50">
-            One place to manage access, people, documents and storage — built to connect to a
-            backend that does not exist yet.
+            A focused control surface for the people, roles and permissions behind Sonoscan.
           </p>
 
           <div className="mt-10 flex max-w-sm flex-col gap-1">
@@ -50,7 +62,7 @@ export function AuthLayout() {
               return (
                 <div
                   key={module.title}
-                  className="group flex items-start gap-3 rounded-lg border border-white/[0.07] bg-white/[0.025] px-3.5 py-3"
+                  className="flex items-start gap-3 rounded-lg border border-white/[0.07] bg-white/[0.025] px-3.5 py-3"
                 >
                   <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.04] text-white/60">
                     <Icon className="size-3.5" />
@@ -70,10 +82,10 @@ export function AuthLayout() {
         </div>
 
         <div className="relative flex items-center justify-between border-t border-white/[0.07] px-10 py-5 text-[0.625rem] text-white/35">
-          <span>Frontend foundation · v0.1.0</span>
+          <span>{appConfig.name} · v{appConfig.version}</span>
           <span className="flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-emerald-400" />
-            Demo adapter active
+            Laravel API
           </span>
         </div>
       </aside>
@@ -91,7 +103,7 @@ export function AuthLayout() {
           </div>
         </div>
         <footer className="px-5 py-5 text-center text-[0.625rem] text-muted-foreground sm:px-8">
-          <p>Mock authentication only. No credentials are stored or sent.</p>
+          <p>Authorized personnel only. Sessions expire after 8 hours.</p>
         </footer>
       </section>
     </div>

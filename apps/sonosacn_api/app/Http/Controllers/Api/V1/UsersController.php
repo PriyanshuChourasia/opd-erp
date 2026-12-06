@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Users\ChangeStatusRequest;
 use App\Http\Requests\Users\StoreUserRequest;
 use App\Http\Requests\Users\UpdateUserRequest;
-use App\Http\Requests\Users\ChangeStatusRequest;
-use App\Http\Resources\UserResource;
 use App\Http\Resources\UserCollection;
+use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,10 +16,15 @@ class UsersController extends Controller
 {
     public function index(Request $request): UserCollection
     {
+        $request->validate([
+            'role' => ['sometimes', 'uuid'],
+            'status' => ['sometimes', 'in:active,inactive'],
+        ]);
+
         $perPage = min((int) $request->query('per_page', 15), 100);
         $perPage = max($perPage, 1);
 
-        $query = User::query();
+        $query = User::query()->with('roles');
 
         if ($request->has('search')) {
             $search = $request->query('search');
@@ -37,6 +42,11 @@ class UsersController extends Controller
             $query->where('is_active', $request->query('status') === 'active');
         }
 
+        if ($request->has('role')) {
+            $roleId = $request->query('role');
+            $query->whereHas('roles', fn ($q) => $q->where('roles.id', $roleId));
+        }
+
         $users = $query->orderBy('created_at', 'desc')
             ->paginate($perPage);
 
@@ -45,17 +55,20 @@ class UsersController extends Controller
 
     public function store(StoreUserRequest $request): JsonResponse
     {
-        $user = User::create($request->validated());
+        $data = $request->validated();
+        $data['is_active'] = $data['is_active'] ?? true;
+
+        $user = User::create($data);
 
         return response()->json([
             'status' => 'success',
-            'data' => new UserResource($user),
+            'data' => new UserResource($user->load('roles')),
         ], 201);
     }
 
-    public function show(Request $request, string $id): JsonResponse
+    public function show(string $id): JsonResponse
     {
-        $user = User::findOrFail($id);
+        $user = User::with('roles')->findOrFail($id);
 
         return response()->json([
             'status' => 'success',
@@ -66,18 +79,23 @@ class UsersController extends Controller
     public function update(UpdateUserRequest $request, string $id): JsonResponse
     {
         $user = User::findOrFail($id);
-
         $data = $request->validated();
 
-        if (isset($data['password'])) {
-            $data['password'] = $data['password'];
+        $deactivating = array_key_exists('is_active', $data) && $data['is_active'] === false;
+
+        if ($deactivating && $this->isLastAdmin($user)) {
+            return $this->lastAdminResponse();
         }
 
         $user->update($data);
 
+        if ($deactivating) {
+            $user->tokens()->delete();
+        }
+
         return response()->json([
             'status' => 'success',
-            'data' => new UserResource($user->fresh()),
+            'data' => new UserResource($user->fresh()->load('roles')),
         ]);
     }
 
@@ -85,7 +103,6 @@ class UsersController extends Controller
     {
         $user = User::findOrFail($id);
 
-        // Cannot delete yourself via DELETE — use status change instead
         if ($user->id === $request->user()->id) {
             return response()->json([
                 'status' => 'error',
@@ -94,6 +111,11 @@ class UsersController extends Controller
             ], 403);
         }
 
+        if ($this->isLastAdmin($user)) {
+            return $this->lastAdminResponse();
+        }
+
+        $user->tokens()->delete();
         $user->delete();
 
         return response()->json([
@@ -105,9 +127,9 @@ class UsersController extends Controller
     public function changeStatus(ChangeStatusRequest $request, string $id): JsonResponse
     {
         $user = User::findOrFail($id);
+        $isActive = (bool) $request->validated('is_active');
 
-        // Cannot change your own status to inactive (prevent self-lockout)
-        if ($user->id === $request->user()->id && $request->validated('is_active') === false) {
+        if ($user->id === $request->user()->id && ! $isActive) {
             return response()->json([
                 'status' => 'error',
                 'code' => 'SELF_LOCKOUT_NOT_ALLOWED',
@@ -115,11 +137,37 @@ class UsersController extends Controller
             ], 403);
         }
 
-        $user->update(['is_active' => $request->validated('is_active')]);
+        if (! $isActive && $this->isLastAdmin($user)) {
+            return $this->lastAdminResponse();
+        }
+
+        $user->update(['is_active' => $isActive]);
+
+        if (! $isActive) {
+            $user->tokens()->delete();
+        }
 
         return response()->json([
             'status' => 'success',
-            'data' => new UserResource($user->fresh()),
+            'data' => new UserResource($user->fresh()->load('roles')),
         ]);
+    }
+
+    private function isLastAdmin(User $user): bool
+    {
+        if (! $user->hasRole('admin')) {
+            return false;
+        }
+
+        return User::whereHas('roles', fn ($q) => $q->where('roles.name', 'admin'))->count() <= 1;
+    }
+
+    private function lastAdminResponse(): JsonResponse
+    {
+        return response()->json([
+            'status' => 'error',
+            'code' => 'LAST_ADMIN_PROTECTED',
+            'message' => 'The last active administrator cannot be removed or deactivated.',
+        ], 409);
     }
 }

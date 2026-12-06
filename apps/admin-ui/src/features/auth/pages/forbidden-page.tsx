@@ -19,17 +19,19 @@ export function ForbiddenPage() {
           This section is outside your role.
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Your current role does not include the permission required for this page. Frontend
-          navigation blocks are only one layer; the API must reject unauthorized requests too.
+          Your assigned roles do not include the permission required for this page. The Laravel API
+          enforces the same rule on every request.
         </p>
         {session ? (
           <div className="mt-4">
-            <Badge variant="outline">Signed in as {session.user.roleName}</Badge>
+            <Badge variant="outline">
+              Signed in as {session.user.roles[0]?.display_name ?? session.user.name}
+            </Badge>
           </div>
         ) : null}
         <div className="mt-5 flex justify-center gap-2">
           <Button variant="outline" asChild>
-            <Link to="/settings/profile">View permissions</Link>
+            <Link to="/account">View your access</Link>
           </Button>
           <Button asChild>
             <Link to="/dashboard">Back to dashboard</Link>

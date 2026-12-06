@@ -20,7 +20,7 @@ class UserRoleController extends Controller
         $perPage = min((int) $request->query('per_page', 15), 100);
         $perPage = max($perPage, 1);
 
-        $roles = $user->roles()->orderBy('name')->paginate($perPage);
+        $roles = $user->roles()->withCount('permissions')->orderBy('name')->paginate($perPage);
 
         return new RoleCollection($roles);
     }
@@ -28,45 +28,63 @@ class UserRoleController extends Controller
     public function syncRoles(SyncUserRolesRequest $request, string $userId): JsonResponse
     {
         $user = User::findOrFail($userId);
+        $actor = $request->user();
 
-        $authenticatedUser = $request->user();
-
-        if ($authenticatedUser->id === $userId) {
+        if ($actor->id === $user->id) {
             return response()->json([
                 'status' => 'error',
+                'code' => 'SELF_ROLE_CHANGE_NOT_ALLOWED',
                 'message' => 'You cannot modify your own roles.',
             ], 403);
         }
 
-        $systemRoles = Role::where('is_system', true)->pluck('id');
-        $requestedRoleIds = $request->validated('roles');
+        $requestedRoles = Role::with('permissions')
+            ->whereIn('id', $request->validated('roles'))
+            ->get();
 
-        $invalidSystemRoles = array_intersect($requestedRoleIds, $systemRoles->toArray());
+        // A caller may never grant a privilege they do not hold themselves, nor modify a
+        // user who currently holds privileges beyond the caller's own scope. This blocks
+        // managers from promoting anyone to administrator or stripping administrator access.
+        $actorPermissions = $actor->getAllPermissions()->pluck('name')->unique();
+        $proposedPermissions = $requestedRoles
+            ->flatMap(fn (Role $role) => $role->permissions->pluck('name'))
+            ->unique();
+        $currentPermissions = $user->getAllPermissions()->pluck('name')->unique();
 
-        if (! empty($invalidSystemRoles)) {
+        if ($proposedPermissions->merge($currentPermissions)->unique()->diff($actorPermissions)->isNotEmpty()) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'System roles cannot be assigned or removed via this endpoint.',
+                'code' => 'ROLE_ASSIGNMENT_FORBIDDEN',
+                'message' => 'You cannot assign or remove roles with privileges beyond your own scope.',
             ], 403);
         }
 
-        $roleModels = Role::whereIn('id', $requestedRoleIds)->get();
+        $adminRole = Role::where('name', 'admin')->first();
+        $losesAdmin = $adminRole
+            && $user->hasRole('admin')
+            && ! $requestedRoles->contains('id', $adminRole->id);
 
-        // Preserve system roles already held by the target user so this endpoint cannot
-        // be used to strip administrator privileges by omitting them from the payload.
-        $existingSystemRoleIds = $user->roles()->where('is_system', true)->pluck('roles.id');
+        if ($losesAdmin && $this->adminCount() <= 1) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 'LAST_ADMIN_PROTECTED',
+                'message' => 'The last administrator must keep the administrator role.',
+            ], 409);
+        }
 
-        $syncIds = $roleModels->pluck('id')
-            ->merge($existingSystemRoleIds)
-            ->unique()
-            ->values();
-
-        $user->roles()->sync($syncIds);
+        $user->roles()->sync($requestedRoles->pluck('id'));
 
         return response()->json([
             'status' => 'success',
-            'data' => RoleResource::collection($user->fresh()->roles()->orderBy('name')->get())->resolve($request),
+            'data' => RoleResource::collection(
+                $user->fresh()->roles()->withCount('permissions')->orderBy('name')->get()
+            )->resolve($request),
             'message' => 'Roles synchronized successfully.',
         ]);
+    }
+
+    private function adminCount(): int
+    {
+        return User::whereHas('roles', fn ($q) => $q->where('roles.name', 'admin'))->count();
     }
 }

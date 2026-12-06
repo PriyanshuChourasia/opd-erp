@@ -461,56 +461,143 @@ class RolesPermissionsTest extends TestCase
         $this->assertFalse($admin->fresh()->hasRole('other_role'));
     }
 
-    public function test_it_preserves_existing_system_roles_when_syncing()
+    public function test_admin_can_assign_a_seeded_system_role()
     {
         $target = User::factory()->create();
-        $target->assignRole('viewer');
-
-        $custom = Role::create([
-            'name' => 'extra_role',
-            'display_name' => 'Extra Role',
-        ]);
+        $viewerRole = Role::where('name', 'viewer')->firstOrFail();
 
         $response = $this->actingAs($this->adminUser())
             ->putJson("/api/v1/users/{$target->id}/roles", [
-                'roles' => [$custom->id],
+                'roles' => [$viewerRole->id],
             ]);
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)->assertJsonPath('status', 'success');
 
-        $names = $target->fresh()->roles->pluck('name')->sort()->values()->all();
-        $this->assertSame(['extra_role', 'viewer'], $names);
+        $this->assertTrue($target->fresh()->hasRole('viewer'));
     }
 
-    public function test_it_prevents_stripping_system_roles_by_omission()
+    public function test_manager_cannot_assign_the_admin_role()
     {
+        $manager = User::factory()->create();
+        $manager->assignRole('manager');
+
         $target = User::factory()->create();
-        $target->assignRole('admin');
-
-        $response = $this->actingAs($this->adminUser())
-            ->putJson("/api/v1/users/{$target->id}/roles", [
-                'roles' => [],
-            ]);
-
-        $response->assertStatus(200);
-
-        $this->assertTrue($target->fresh()->hasRole('admin'));
-    }
-
-    public function test_it_prevents_assigning_system_roles_to_users()
-    {
-        $user = User::factory()->create();
         $adminRole = Role::where('name', 'admin')->firstOrFail();
 
-        $response = $this->actingAs($this->adminUser())
-            ->putJson("/api/v1/users/{$user->id}/roles", [
+        $response = $this->actingAs($manager)
+            ->putJson("/api/v1/users/{$target->id}/roles", [
                 'roles' => [$adminRole->id],
             ]);
 
         $response->assertStatus(403)
-            ->assertJsonPath('status', 'error');
+            ->assertJsonPath('code', 'ROLE_ASSIGNMENT_FORBIDDEN');
 
-        $this->assertCount(0, $user->fresh()->roles);
+        $this->assertCount(0, $target->fresh()->roles);
+    }
+
+    public function test_manager_cannot_strip_admin_from_another_user()
+    {
+        $manager = User::factory()->create();
+        $manager->assignRole('manager');
+
+        $target = User::factory()->create();
+        $target->assignRole('admin');
+
+        $response = $this->actingAs($manager)
+            ->putJson("/api/v1/users/{$target->id}/roles", [
+                'roles' => [],
+            ]);
+
+        $response->assertStatus(403)
+            ->assertJsonPath('code', 'ROLE_ASSIGNMENT_FORBIDDEN');
+
+        $this->assertTrue($target->fresh()->hasRole('admin'));
+    }
+
+    public function test_last_admin_role_cannot_be_removed()
+    {
+        $allPermissions = Permission::pluck('id');
+
+        $superRole = Role::create([
+            'name' => 'super_operator',
+            'display_name' => 'Super Operator',
+        ]);
+        $superRole->permissions()->sync($allPermissions);
+
+        $actor = User::factory()->create();
+        $actor->roles()->sync([$superRole->id]);
+
+        $soleAdmin = User::factory()->create();
+        $soleAdmin->assignRole('admin');
+
+        $response = $this->actingAs($actor)
+            ->putJson("/api/v1/users/{$soleAdmin->id}/roles", [
+                'roles' => [],
+            ]);
+
+        $response->assertStatus(409)
+            ->assertJsonPath('code', 'LAST_ADMIN_PROTECTED');
+
+        $this->assertTrue($soleAdmin->fresh()->hasRole('admin'));
+    }
+
+    public function test_role_members_endpoint_lists_assigned_users()
+    {
+        $role = Role::where('name', 'viewer')->firstOrFail();
+        $user = User::factory()->create(['name' => 'Viewer One']);
+        $user->assignRole('viewer');
+
+        $response = $this->actingAs($this->adminUser())
+            ->getJson("/api/v1/roles/{$role->id}/users");
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'data' => [['id', 'name', 'email', 'is_active', 'roles']],
+                'meta' => ['current_page', 'per_page', 'total'],
+            ]);
+
+        $this->assertSame('Viewer One', $response->json('data.0.name'));
+    }
+
+    public function test_creating_a_role_with_permissions_requires_sync_capability()
+    {
+        $permission = Permission::where('name', 'users.view')->firstOrFail();
+
+        $creatorRole = Role::create([
+            'name' => 'role_creator',
+            'display_name' => 'Role Creator',
+        ]);
+        $creatorRole->permissions()->sync(
+            Permission::where('name', 'roles.create')->pluck('id')
+        );
+
+        $creator = User::factory()->create();
+        $creator->roles()->sync([$creatorRole->id]);
+
+        $response = $this->actingAs($creator)
+            ->postJson('/api/v1/roles', [
+                'name' => 'escalated_role',
+                'display_name' => 'Escalated Role',
+                'permissions' => [$permission->id],
+            ]);
+
+        $response->assertStatus(403)
+            ->assertJsonPath('code', 'ROLE_ASSIGNMENT_FORBIDDEN');
+
+        $this->assertDatabaseMissing('roles', ['name' => 'escalated_role']);
+    }
+
+    public function test_role_detail_includes_member_count()
+    {
+        $role = Role::where('name', 'viewer')->firstOrFail();
+        User::factory()->create()->assignRole('viewer');
+
+        $response = $this->actingAs($this->adminUser())
+            ->getJson("/api/v1/roles/{$role->id}");
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.member_count', 1)
+            ->assertJsonPath('data.id', $role->id);
     }
 
     public function test_it_requires_permission_to_assign_roles()

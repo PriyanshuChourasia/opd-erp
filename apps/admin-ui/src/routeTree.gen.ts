@@ -12,24 +12,16 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as AppAccountRouteImport } from './routes/_app.account'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppForbiddenRouteImport } from './routes/_app.forbidden'
 import { Route as AppPermissionsRouteImport } from './routes/_app.permissions'
-import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth.forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth.reset-password'
-import { Route as AppDocumentsIndexRouteImport } from './routes/_app.documents.index'
-import { Route as AppDocumentsDocumentIdRouteImport } from './routes/_app.documents.$documentId'
-import { Route as AppDocumentsUploadRouteImport } from './routes/_app.documents.upload'
 import { Route as AppRolesIndexRouteImport } from './routes/_app.roles.index'
 import { Route as AppRolesRoleIdRouteImport } from './routes/_app.roles.$roleId'
 import { Route as AppRolesCreateRouteImport } from './routes/_app.roles.create'
-import { Route as AppSettingsIndexRouteImport } from './routes/_app.settings.index'
-import { Route as AppSettingsProfileRouteImport } from './routes/_app.settings.profile'
-import { Route as AppSettingsSecurityRouteImport } from './routes/_app.settings.security'
-import { Route as AppStorageIndexRouteImport } from './routes/_app.storage.index'
-import { Route as AppStorageUsageRouteImport } from './routes/_app.storage.usage'
 import { Route as AppUsersIndexRouteImport } from './routes/_app.users.index'
 import { Route as AppUsersCreateRouteImport } from './routes/_app.users.create'
 import { Route as AppUsersUserIdIndexRouteImport } from './routes/_app.users.$userId.index'
@@ -48,6 +40,11 @@ const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAccountRoute = AppAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -61,11 +58,6 @@ const AppForbiddenRoute = AppForbiddenRouteImport.update({
 const AppPermissionsRoute = AppPermissionsRouteImport.update({
   id: '/permissions',
   path: '/permissions',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
 const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
@@ -83,21 +75,6 @@ const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => AuthRoute,
 } as any)
-const AppDocumentsIndexRoute = AppDocumentsIndexRouteImport.update({
-  id: '/documents/',
-  path: '/documents/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppDocumentsDocumentIdRoute = AppDocumentsDocumentIdRouteImport.update({
-  id: '/documents/$documentId',
-  path: '/documents/$documentId',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppDocumentsUploadRoute = AppDocumentsUploadRouteImport.update({
-  id: '/documents/upload',
-  path: '/documents/upload',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppRolesIndexRoute = AppRolesIndexRouteImport.update({
   id: '/roles/',
   path: '/roles/',
@@ -111,31 +88,6 @@ const AppRolesRoleIdRoute = AppRolesRoleIdRouteImport.update({
 const AppRolesCreateRoute = AppRolesCreateRouteImport.update({
   id: '/roles/create',
   path: '/roles/create',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppSettingsRoute,
-} as any)
-const AppSettingsProfileRoute = AppSettingsProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AppSettingsRoute,
-} as any)
-const AppSettingsSecurityRoute = AppSettingsSecurityRouteImport.update({
-  id: '/security',
-  path: '/security',
-  getParentRoute: () => AppSettingsRoute,
-} as any)
-const AppStorageIndexRoute = AppStorageIndexRouteImport.update({
-  id: '/storage/',
-  path: '/storage/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppStorageUsageRoute = AppStorageUsageRouteImport.update({
-  id: '/storage/usage',
-  path: '/storage/usage',
   getParentRoute: () => AppRoute,
 } as any)
 const AppUsersIndexRoute = AppUsersIndexRouteImport.update({
@@ -161,49 +113,34 @@ const AppUsersUserIdEditRoute = AppUsersUserIdEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AppAccountRoute
   '/dashboard': typeof AppDashboardRoute
   '/forbidden': typeof AppForbiddenRoute
   '/permissions': typeof AppPermissionsRoute
-  '/settings': typeof AppSettingsRouteWithChildren
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
-  '/documents/$documentId': typeof AppDocumentsDocumentIdRoute
-  '/documents/upload': typeof AppDocumentsUploadRoute
   '/roles/$roleId': typeof AppRolesRoleIdRoute
   '/roles/create': typeof AppRolesCreateRoute
-  '/settings/profile': typeof AppSettingsProfileRoute
-  '/settings/security': typeof AppSettingsSecurityRoute
-  '/storage/usage': typeof AppStorageUsageRoute
   '/users/create': typeof AppUsersCreateRoute
-  '/documents/': typeof AppDocumentsIndexRoute
   '/roles/': typeof AppRolesIndexRoute
-  '/settings/': typeof AppSettingsIndexRoute
-  '/storage/': typeof AppStorageIndexRoute
   '/users/': typeof AppUsersIndexRoute
   '/users/$userId/edit': typeof AppUsersUserIdEditRoute
   '/users/$userId/': typeof AppUsersUserIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AppAccountRoute
   '/dashboard': typeof AppDashboardRoute
   '/forbidden': typeof AppForbiddenRoute
   '/permissions': typeof AppPermissionsRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
-  '/documents/$documentId': typeof AppDocumentsDocumentIdRoute
-  '/documents/upload': typeof AppDocumentsUploadRoute
   '/roles/$roleId': typeof AppRolesRoleIdRoute
   '/roles/create': typeof AppRolesCreateRoute
-  '/settings/profile': typeof AppSettingsProfileRoute
-  '/settings/security': typeof AppSettingsSecurityRoute
-  '/storage/usage': typeof AppStorageUsageRoute
   '/users/create': typeof AppUsersCreateRoute
-  '/documents': typeof AppDocumentsIndexRoute
   '/roles': typeof AppRolesIndexRoute
-  '/settings': typeof AppSettingsIndexRoute
-  '/storage': typeof AppStorageIndexRoute
   '/users': typeof AppUsersIndexRoute
   '/users/$userId/edit': typeof AppUsersUserIdEditRoute
   '/users/$userId': typeof AppUsersUserIdIndexRoute
@@ -213,25 +150,17 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
+  '/_app/account': typeof AppAccountRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/forbidden': typeof AppForbiddenRoute
   '/_app/permissions': typeof AppPermissionsRoute
-  '/_app/settings': typeof AppSettingsRouteWithChildren
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
-  '/_app/documents/$documentId': typeof AppDocumentsDocumentIdRoute
-  '/_app/documents/upload': typeof AppDocumentsUploadRoute
   '/_app/roles/$roleId': typeof AppRolesRoleIdRoute
   '/_app/roles/create': typeof AppRolesCreateRoute
-  '/_app/settings/profile': typeof AppSettingsProfileRoute
-  '/_app/settings/security': typeof AppSettingsSecurityRoute
-  '/_app/storage/usage': typeof AppStorageUsageRoute
   '/_app/users/create': typeof AppUsersCreateRoute
-  '/_app/documents/': typeof AppDocumentsIndexRoute
   '/_app/roles/': typeof AppRolesIndexRoute
-  '/_app/settings/': typeof AppSettingsIndexRoute
-  '/_app/storage/': typeof AppStorageIndexRoute
   '/_app/users/': typeof AppUsersIndexRoute
   '/_app/users/$userId/edit': typeof AppUsersUserIdEditRoute
   '/_app/users/$userId/': typeof AppUsersUserIdIndexRoute
@@ -240,49 +169,34 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/dashboard'
     | '/forbidden'
     | '/permissions'
-    | '/settings'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
-    | '/documents/$documentId'
-    | '/documents/upload'
     | '/roles/$roleId'
     | '/roles/create'
-    | '/settings/profile'
-    | '/settings/security'
-    | '/storage/usage'
     | '/users/create'
-    | '/documents/'
     | '/roles/'
-    | '/settings/'
-    | '/storage/'
     | '/users/'
     | '/users/$userId/edit'
     | '/users/$userId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/dashboard'
     | '/forbidden'
     | '/permissions'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
-    | '/documents/$documentId'
-    | '/documents/upload'
     | '/roles/$roleId'
     | '/roles/create'
-    | '/settings/profile'
-    | '/settings/security'
-    | '/storage/usage'
     | '/users/create'
-    | '/documents'
     | '/roles'
-    | '/settings'
-    | '/storage'
     | '/users'
     | '/users/$userId/edit'
     | '/users/$userId'
@@ -291,25 +205,17 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/_auth'
+    | '/_app/account'
     | '/_app/dashboard'
     | '/_app/forbidden'
     | '/_app/permissions'
-    | '/_app/settings'
     | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/reset-password'
-    | '/_app/documents/$documentId'
-    | '/_app/documents/upload'
     | '/_app/roles/$roleId'
     | '/_app/roles/create'
-    | '/_app/settings/profile'
-    | '/_app/settings/security'
-    | '/_app/storage/usage'
     | '/_app/users/create'
-    | '/_app/documents/'
     | '/_app/roles/'
-    | '/_app/settings/'
-    | '/_app/storage/'
     | '/_app/users/'
     | '/_app/users/$userId/edit'
     | '/_app/users/$userId/'
@@ -344,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/account': {
+      id: '/_app/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AppAccountRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
@@ -363,13 +276,6 @@ declare module '@tanstack/react-router' {
       path: '/permissions'
       fullPath: '/permissions'
       preLoaderRoute: typeof AppPermissionsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/settings': {
-      id: '/_app/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_auth/forgot-password': {
@@ -393,27 +299,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthResetPasswordRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_app/documents/': {
-      id: '/_app/documents/'
-      path: '/documents'
-      fullPath: '/documents/'
-      preLoaderRoute: typeof AppDocumentsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/documents/$documentId': {
-      id: '/_app/documents/$documentId'
-      path: '/documents/$documentId'
-      fullPath: '/documents/$documentId'
-      preLoaderRoute: typeof AppDocumentsDocumentIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/documents/upload': {
-      id: '/_app/documents/upload'
-      path: '/documents/upload'
-      fullPath: '/documents/upload'
-      preLoaderRoute: typeof AppDocumentsUploadRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/roles/': {
       id: '/_app/roles/'
       path: '/roles'
@@ -433,41 +318,6 @@ declare module '@tanstack/react-router' {
       path: '/roles/create'
       fullPath: '/roles/create'
       preLoaderRoute: typeof AppRolesCreateRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/settings/': {
-      id: '/_app/settings/'
-      path: '/'
-      fullPath: '/settings/'
-      preLoaderRoute: typeof AppSettingsIndexRouteImport
-      parentRoute: typeof AppSettingsRoute
-    }
-    '/_app/settings/profile': {
-      id: '/_app/settings/profile'
-      path: '/profile'
-      fullPath: '/settings/profile'
-      preLoaderRoute: typeof AppSettingsProfileRouteImport
-      parentRoute: typeof AppSettingsRoute
-    }
-    '/_app/settings/security': {
-      id: '/_app/settings/security'
-      path: '/security'
-      fullPath: '/settings/security'
-      preLoaderRoute: typeof AppSettingsSecurityRouteImport
-      parentRoute: typeof AppSettingsRoute
-    }
-    '/_app/storage/': {
-      id: '/_app/storage/'
-      path: '/storage'
-      fullPath: '/storage/'
-      preLoaderRoute: typeof AppStorageIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/storage/usage': {
-      id: '/_app/storage/usage'
-      path: '/storage/usage'
-      fullPath: '/storage/usage'
-      preLoaderRoute: typeof AppStorageUsageRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/users/': {
@@ -501,55 +351,29 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AppSettingsRouteChildren {
-  AppSettingsProfileRoute: typeof AppSettingsProfileRoute
-  AppSettingsSecurityRoute: typeof AppSettingsSecurityRoute
-  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
-}
-
-const AppSettingsRouteChildren: AppSettingsRouteChildren = {
-  AppSettingsProfileRoute: AppSettingsProfileRoute,
-  AppSettingsSecurityRoute: AppSettingsSecurityRoute,
-  AppSettingsIndexRoute: AppSettingsIndexRoute,
-}
-
-const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
-  AppSettingsRouteChildren,
-)
-
 interface AppRouteChildren {
+  AppAccountRoute: typeof AppAccountRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppForbiddenRoute: typeof AppForbiddenRoute
   AppPermissionsRoute: typeof AppPermissionsRoute
-  AppSettingsRoute: typeof AppSettingsRouteWithChildren
-  AppDocumentsDocumentIdRoute: typeof AppDocumentsDocumentIdRoute
-  AppDocumentsUploadRoute: typeof AppDocumentsUploadRoute
   AppRolesRoleIdRoute: typeof AppRolesRoleIdRoute
   AppRolesCreateRoute: typeof AppRolesCreateRoute
-  AppStorageUsageRoute: typeof AppStorageUsageRoute
   AppUsersCreateRoute: typeof AppUsersCreateRoute
-  AppDocumentsIndexRoute: typeof AppDocumentsIndexRoute
   AppRolesIndexRoute: typeof AppRolesIndexRoute
-  AppStorageIndexRoute: typeof AppStorageIndexRoute
   AppUsersIndexRoute: typeof AppUsersIndexRoute
   AppUsersUserIdEditRoute: typeof AppUsersUserIdEditRoute
   AppUsersUserIdIndexRoute: typeof AppUsersUserIdIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAccountRoute: AppAccountRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppForbiddenRoute: AppForbiddenRoute,
   AppPermissionsRoute: AppPermissionsRoute,
-  AppSettingsRoute: AppSettingsRouteWithChildren,
-  AppDocumentsDocumentIdRoute: AppDocumentsDocumentIdRoute,
-  AppDocumentsUploadRoute: AppDocumentsUploadRoute,
   AppRolesRoleIdRoute: AppRolesRoleIdRoute,
   AppRolesCreateRoute: AppRolesCreateRoute,
-  AppStorageUsageRoute: AppStorageUsageRoute,
   AppUsersCreateRoute: AppUsersCreateRoute,
-  AppDocumentsIndexRoute: AppDocumentsIndexRoute,
   AppRolesIndexRoute: AppRolesIndexRoute,
-  AppStorageIndexRoute: AppStorageIndexRoute,
   AppUsersIndexRoute: AppUsersIndexRoute,
   AppUsersUserIdEditRoute: AppUsersUserIdEditRoute,
   AppUsersUserIdIndexRoute: AppUsersUserIdIndexRoute,

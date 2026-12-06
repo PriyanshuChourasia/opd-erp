@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Auth\RegisterRequest;
-use App\Http\Requests\Auth\LoginRequest;
-use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Http\Requests\Auth\UpdateProfileRequest;
+use App\Http\Resources\AuthUserResource;
 use App\Models\User;
 use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
@@ -18,8 +20,7 @@ class AuthController extends Controller
 {
     public function __construct(
         private AuthService $authService
-    ) {
-    }
+    ) {}
 
     public function register(RegisterRequest $request): JsonResponse
     {
@@ -30,7 +31,7 @@ class AuthController extends Controller
         return response()->json([
             'status' => 'success',
             'data' => [
-                'user' => $user->toArray(),
+                'user' => new AuthUserResource($user),
                 'token' => $token,
             ],
         ], 201);
@@ -48,12 +49,18 @@ class AuthController extends Controller
             ]);
         }
 
+        if (! $user->is_active) {
+            throw ValidationException::withMessages([
+                'email' => ['This account has been deactivated. Contact an administrator.'],
+            ]);
+        }
+
         $token = $user->createToken('auth-token')->plainTextToken;
 
         return response()->json([
             'status' => 'success',
             'data' => [
-                'user' => $user->toArray(),
+                'user' => new AuthUserResource($user),
                 'token' => $token,
             ],
         ]);
@@ -61,12 +68,23 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'user' => new AuthUserResource($request->user()),
+            ],
+        ]);
+    }
+
+    public function updateProfile(UpdateProfileRequest $request): JsonResponse
+    {
         $user = $request->user();
+        $user->update($request->validated());
 
         return response()->json([
             'status' => 'success',
             'data' => [
-                'user' => $user->toArray(),
+                'user' => new AuthUserResource($user->fresh()),
             ],
         ]);
     }
@@ -92,7 +110,7 @@ class AuthController extends Controller
         return response()->json([
             'status' => 'success',
             'data' => [
-                'user' => $user->toArray(),
+                'user' => new AuthUserResource($user),
                 'token' => $token,
             ],
         ]);

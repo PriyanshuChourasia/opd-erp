@@ -10,10 +10,11 @@ import {
 
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
-import { UserAvatar } from "@/components/shared/user-avatar";
 import { UserStatusBadge } from "@/components/shared/status-badge";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -34,18 +35,39 @@ import {
 } from "@/components/ui/select";
 import { useCan } from "@/features/auth/use-can";
 import { useRoles } from "@/features/roles/hooks";
-import { formatDate, formatRelativeTime } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useUsers } from "./hooks";
 import { toUserListParams, type UsersSearch } from "./search";
 import type { AdminUser } from "./types";
 
+function RolesCell({ user }: { user: AdminUser }) {
+  if (user.roles.length === 0) {
+    return <span className="text-[0.6875rem] text-muted-foreground/70">No role</span>;
+  }
+  const [first, ...rest] = user.roles;
+  return (
+    <span className="flex flex-wrap items-center gap-1">
+      <Badge variant="outline" className="font-normal">
+        {first?.display_name ?? first?.name}
+      </Badge>
+      {rest.length > 0 ? (
+        <Badge variant="default" className="font-normal">
+          +{rest.length}
+        </Badge>
+      ) : null}
+    </span>
+  );
+}
+
 export function UsersPage({ search }: { search: UsersSearch }) {
   const navigate = useNavigate({ from: "/users/" });
-  const canWrite = useCan("users.write");
+  const canCreate = useCan("users.create");
+  const canUpdate = useCan("users.update");
+  const canManageRoles = useCan("users.roles.sync");
   const params = toUserListParams(search);
-  const { data } = useUsers(params);
-  const { data: roles } = useRoles();
+  const usersQuery = useUsers(params);
+  const rolesQuery = useRoles();
   const [query, setQuery] = React.useState(search.q ?? "");
   const debouncedQuery = useDebouncedValue(query, 300);
 
@@ -57,11 +79,7 @@ export function UsersPage({ search }: { search: UsersSearch }) {
     const current = search.q ?? "";
     if (debouncedQuery === current) return;
     void navigate({
-      search: (previous) => ({
-        ...previous,
-        q: debouncedQuery || undefined,
-        page: 1,
-      }),
+      search: (previous) => ({ ...previous, q: debouncedQuery || undefined, page: 1 }),
       replace: true,
     });
   }, [debouncedQuery, navigate, search.q]);
@@ -69,21 +87,6 @@ export function UsersPage({ search }: { search: UsersSearch }) {
   function updateFilter(patch: Partial<UsersSearch>) {
     void navigate({
       search: (previous) => ({ ...previous, ...patch, page: 1 }),
-      replace: true,
-    });
-  }
-
-  function handleSort(columnId: string) {
-    const nextSort = columnId as UsersSearch["sort"];
-    const nextDirection =
-      search.sort === nextSort && search.dir === "asc" ? "desc" : "asc";
-    void navigate({
-      search: (previous) => ({
-        ...previous,
-        sort: nextSort,
-        dir: nextDirection,
-        page: 1,
-      }),
       replace: true,
     });
   }
@@ -99,7 +102,6 @@ export function UsersPage({ search }: { search: UsersSearch }) {
     {
       id: "name",
       header: "User",
-      sortable: true,
       cell: (user) => (
         <Link
           to="/users/$userId"
@@ -119,45 +121,25 @@ export function UsersPage({ search }: { search: UsersSearch }) {
       ),
     },
     {
-      id: "role",
-      header: "Role",
+      id: "roles",
+      header: "Roles",
       headerClassName: "hidden sm:table-cell",
       className: "hidden sm:table-cell",
-      cell: (user) => (
-        <Badge variant="outline" className="font-normal">
-          {user.roleName}
-        </Badge>
-      ),
+      cell: (user) => <RolesCell user={user} />,
     },
     {
       id: "status",
       header: "Status",
-      cell: (user) => <UserStatusBadge status={user.status} />,
+      cell: (user) => <UserStatusBadge isActive={user.is_active} />,
     },
     {
-      id: "lastActiveAt",
-      header: "Last active",
-      sortable: true,
+      id: "created_at",
+      header: "Created",
       headerClassName: "hidden lg:table-cell",
       className: "hidden lg:table-cell",
-      cell: (user) =>
-        user.lastActiveAt ? (
-          <span className="text-[0.6875rem] text-muted-foreground">
-            {formatRelativeTime(user.lastActiveAt)}
-          </span>
-        ) : (
-          <span className="text-[0.6875rem] text-muted-foreground/60">Not yet</span>
-        ),
-    },
-    {
-      id: "createdAt",
-      header: "Created",
-      sortable: true,
-      headerClassName: "hidden xl:table-cell",
-      className: "hidden xl:table-cell",
       cell: (user) => (
         <span className="text-[0.6875rem] text-muted-foreground">
-          {formatDate(user.createdAt)}
+          {user.created_at ? formatDate(user.created_at) : "—"}
         </span>
       ),
     },
@@ -184,20 +166,20 @@ export function UsersPage({ search }: { search: UsersSearch }) {
                 View profile
               </Link>
             </DropdownMenuItem>
-            {canWrite ? (
-              <>
-                <DropdownMenuItem asChild>
-                  <Link to="/users/$userId/edit" params={{ userId: user.id }}>
-                    Edit details
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to="/users/$userId" params={{ userId: user.id }}>
-                    Manage access
-                  </Link>
-                </DropdownMenuItem>
-              </>
+            {canUpdate ? (
+              <DropdownMenuItem asChild>
+                <Link to="/users/$userId/edit" params={{ userId: user.id }}>
+                  Edit details
+                </Link>
+              </DropdownMenuItem>
+            ) : null}
+            {canUpdate || canManageRoles ? <DropdownMenuSeparator /> : null}
+            {canUpdate || canManageRoles ? (
+              <DropdownMenuItem asChild>
+                <Link to="/users/$userId" params={{ userId: user.id }}>
+                  Manage account
+                </Link>
+              </DropdownMenuItem>
             ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
@@ -205,17 +187,19 @@ export function UsersPage({ search }: { search: UsersSearch }) {
     },
   ];
 
+  const data = usersQuery.data;
+
   return (
-    <div className="animate-fade-up">
+    <div className="animate-fade-up flex flex-col gap-5">
       <PageHeader
-        eyebrow="Access"
+        eyebrow="Access control"
         title="Users"
-        description="People with workspace access, their roles and account lifecycle."
+        description="People with access to Sonoscan, the roles they hold and their account state."
         actions={
-          canWrite ? (
+          canCreate ? (
             <Button size="sm" asChild>
               <Link to="/users/create">
-                <UserPlusIcon /> Invite user
+                <UserPlusIcon /> Create user
               </Link>
             </Button>
           ) : (
@@ -224,14 +208,14 @@ export function UsersPage({ search }: { search: UsersSearch }) {
         }
       />
 
-      <Card className="mt-5 overflow-hidden">
+      <Card className="overflow-hidden">
         <div className="flex flex-col gap-2.5 border-b border-border p-3 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1 sm:max-w-xs">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search name, email or title…"
+              placeholder="Search name or email…"
               className="h-8 pl-8 text-xs"
               aria-label="Search users"
             />
@@ -249,18 +233,16 @@ export function UsersPage({ search }: { search: UsersSearch }) {
           <div className="flex flex-wrap items-center gap-2">
             <Select
               value={search.role ?? "all"}
-              onValueChange={(value) =>
-                updateFilter({ role: value === "all" ? undefined : value })
-              }
+              onValueChange={(value) => updateFilter({ role: value === "all" ? undefined : value })}
             >
               <SelectTrigger className="h-8 w-[8.5rem] text-xs" aria-label="Filter by role">
                 <SelectValue placeholder="All roles" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All roles</SelectItem>
-                {roles.map((role) => (
+                {(rolesQuery.data ?? []).map((role) => (
                   <SelectItem key={role.id} value={role.id}>
-                    {role.name}
+                    {role.display_name || role.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -268,19 +250,16 @@ export function UsersPage({ search }: { search: UsersSearch }) {
             <Select
               value={search.status ?? "all"}
               onValueChange={(value) =>
-                updateFilter({
-                  status: value as UsersSearch["status"],
-                })
+                updateFilter({ status: value as UsersSearch["status"] })
               }
             >
-              <SelectTrigger className="h-8 w-[8rem] text-xs" aria-label="Filter by status">
+              <SelectTrigger className="h-8 w-[7.75rem] text-xs" aria-label="Filter by status">
                 <SelectValue placeholder="All statuses" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All statuses</SelectItem>
                 <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="invited">Invited</SelectItem>
-                <SelectItem value="suspended">Suspended</SelectItem>
+                <SelectItem value="inactive">Inactive</SelectItem>
               </SelectContent>
             </Select>
             {hasFilters ? (
@@ -294,64 +273,67 @@ export function UsersPage({ search }: { search: UsersSearch }) {
               </Button>
             ) : null}
           </div>
-          <span className="ml-auto hidden text-[0.6875rem] text-muted-foreground sm:block">
-            {data.total} {data.total === 1 ? "user" : "users"}
+          <span className="text-[0.6875rem] text-muted-foreground sm:ml-auto">
+            {data ? `${data.total} ${data.total === 1 ? "user" : "users"}` : "Loading…"}
           </span>
         </div>
 
-        <DataTable
-          columns={columns}
-          rows={data.items}
-          getRowId={(user) => user.id}
-          sort={search.sort ?? "createdAt"}
-          direction={search.dir ?? "desc"}
-          onSort={handleSort}
-          caption="Workspace users"
-          emptyState={
-            <EmptyState
-              icon={UserRoundSearchIcon}
-              title={hasFilters ? "No users match those filters" : "No users yet"}
-              description={
-                hasFilters
-                  ? "Try a different search or clear the filters to see the full directory."
-                  : "Invite the first person to give them access to the workspace."
-              }
-              action={
-                hasFilters ? (
-                  <Button variant="outline" size="sm" onClick={clearFilters}>
-                    Clear filters
-                  </Button>
-                ) : canWrite ? (
-                  <Button size="sm" asChild>
-                    <Link to="/users/create">Invite user</Link>
-                  </Button>
-                ) : undefined
+        {usersQuery.isError ? (
+          <div className="p-4">
+            <ErrorState error={usersQuery.error} onRetry={() => void usersQuery.refetch()} />
+          </div>
+        ) : (
+          <>
+            <DataTable
+              columns={columns}
+              rows={data?.items ?? []}
+              getRowId={(user) => user.id}
+              isLoading={usersQuery.isPending}
+              caption="Sonoscan users"
+              emptyState={
+                <EmptyState
+                  icon={UserRoundSearchIcon}
+                  title={hasFilters ? "No users match those filters" : "No users yet"}
+                  description={
+                    hasFilters
+                      ? "Try a different search or clear the filters to see the full directory."
+                      : "Create the first account and assign it a role to grant access."
+                  }
+                  action={
+                    hasFilters ? (
+                      <Button variant="outline" size="sm" onClick={clearFilters}>
+                        Clear filters
+                      </Button>
+                    ) : canCreate ? (
+                      <Button size="sm" asChild>
+                        <Link to="/users/create">Create user</Link>
+                      </Button>
+                    ) : undefined
+                  }
+                />
               }
             />
-          }
-        />
 
-        <Pagination
-          page={data.page}
-          pageCount={data.pageCount}
-          total={data.total}
-          pageSize={data.pageSize}
-          onPageChange={(page) => {
-            void navigate({ search: (previous) => ({ ...previous, page }), replace: true });
-          }}
-          onPageSizeChange={(size) => {
-            void navigate({
-              search: (previous) => ({ ...previous, size, page: 1 }),
-              replace: true,
-            });
-          }}
-        />
+            {data ? (
+              <Pagination
+                page={data.page}
+                pageCount={data.pageCount}
+                total={data.total}
+                pageSize={data.pageSize}
+                onPageChange={(page) => {
+                  void navigate({ search: (previous) => ({ ...previous, page }), replace: true });
+                }}
+                onPageSizeChange={(size) => {
+                  void navigate({
+                    search: (previous) => ({ ...previous, size, page: 1 }),
+                    replace: true,
+                  });
+                }}
+              />
+            ) : null}
+          </>
+        )}
       </Card>
-
-      <p className="mt-3 text-[0.625rem] text-muted-foreground">
-        Demo directory · {data.total} sample users. Account status changes are stored in memory
-        only.
-      </p>
     </div>
   );
 }

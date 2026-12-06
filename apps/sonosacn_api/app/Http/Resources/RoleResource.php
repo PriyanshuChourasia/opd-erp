@@ -20,6 +20,7 @@ class RoleResource extends JsonResource
                 $this->relationLoaded('permissions') || array_key_exists('permissions_count', $this->getAttributes()),
                 fn () => $this->permissions_count ?? $this->permissions->count(),
             ),
+            'member_count' => $this->when(isset($this->users_count), fn () => (int) $this->users_count),
             'permissions' => PermissionResource::collection($this->whenLoaded('permissions')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

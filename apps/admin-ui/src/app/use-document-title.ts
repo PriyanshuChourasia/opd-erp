@@ -1,35 +1,30 @@
 import * as React from "react";
 import { useRouterState } from "@tanstack/react-router";
 
+import { appConfig } from "@/config/site";
+
 const TITLES: Array<[RegExp, string]> = [
-  [/^\/login$/, "Sign in · Admin"],
-  [/^\/forgot-password$/, "Reset password · Admin"],
-  [/^\/reset-password$/, "Choose a new password · Admin"],
-  [/^\/dashboard$/, "Dashboard · Admin"],
-  [/^\/users\/create$/, "Invite user · Admin"],
-  [/^\/users\/[^/]+\/edit$/, "Edit user · Admin"],
-  [/^\/users\/[^/]+$/, "User profile · Admin"],
-  [/^\/users$/, "Users · Admin"],
-  [/^\/roles\/create$/, "Create role · Admin"],
-  [/^\/roles\/[^/]+$/, "Role details · Admin"],
-  [/^\/roles$/, "Roles · Admin"],
-  [/^\/permissions$/, "Permission matrix · Admin"],
-  [/^\/documents\/upload$/, "Upload documents · Admin"],
-  [/^\/documents\/[^/]+$/, "Document details · Admin"],
-  [/^\/documents$/, "Documents · Admin"],
-  [/^\/storage\/usage$/, "Storage usage · Admin"],
-  [/^\/storage$/, "Storage · Admin"],
-  [/^\/settings\/security$/, "Security settings · Admin"],
-  [/^\/settings\/profile$/, "Profile settings · Admin"],
-  [/^\/settings$/, "Settings · Admin"],
-  [/^\/forbidden$/, "Access denied · Admin"],
+  [/^\/login$/, "Sign in"],
+  [/^\/forgot-password$/, "Reset password"],
+  [/^\/reset-password$/, "Choose a new password"],
+  [/^\/dashboard$/, "Dashboard"],
+  [/^\/users\/create$/, "Create user"],
+  [/^\/users\/[^/]+\/edit$/, "Edit user"],
+  [/^\/users\/[^/]+$/, "User details"],
+  [/^\/users$/, "Users"],
+  [/^\/roles\/create$/, "Create role"],
+  [/^\/roles\/[^/]+$/, "Role details"],
+  [/^\/roles$/, "Roles"],
+  [/^\/permissions$/, "Permissions"],
+  [/^\/account$/, "Account"],
+  [/^\/forbidden$/, "Access denied"],
 ];
 
 export function titleForPath(pathname: string): string {
   for (const [pattern, title] of TITLES) {
-    if (pattern.test(pathname)) return title;
+    if (pattern.test(pathname)) return `${title} · ${appConfig.name}`;
   }
-  return "Admin · Control plane";
+  return appConfig.name;
 }
 
 export function useDocumentTitle() {

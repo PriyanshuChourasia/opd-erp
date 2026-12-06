@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronsUpDownIcon, LogOutIcon, Settings2Icon, UserRoundIcon } from "lucide-react";
+import { ChevronsUpDownIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,8 @@ export function UserMenu() {
   const logout = useLogout();
   if (!session) return null;
 
+  const primaryRole = session.user.roles[0]?.display_name ?? "No assigned role";
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -35,7 +37,7 @@ export function UserMenu() {
               {session.user.name}
             </span>
             <span className="block max-w-32 truncate text-[0.625rem] leading-3 text-muted-foreground">
-              {session.user.roleName}
+              {primaryRole}
             </span>
           </span>
           <ChevronsUpDownIcon className="hidden size-3 text-muted-foreground md:block" />
@@ -52,13 +54,8 @@ export function UserMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link to="/settings/profile">
-            <UserRoundIcon /> Profile
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/settings">
-            <Settings2Icon /> Workspace settings
+          <Link to="/account">
+            <UserRoundIcon /> Account &amp; access
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -68,8 +65,8 @@ export function UserMenu() {
             event.preventDefault();
             logout.mutate(undefined, {
               onSettled: () => {
-                toast.success("Signed out of the demo workspace");
-                void navigate({ to: "/login" });
+                toast.success("Signed out");
+                void navigate({ to: "/login", search: { redirect: undefined } });
               },
             });
           }}

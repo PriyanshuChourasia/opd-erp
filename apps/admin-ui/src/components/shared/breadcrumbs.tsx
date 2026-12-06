@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 
-type CrumbPath = "/dashboard" | "/users" | "/roles" | "/permissions" | "/documents" | "/storage" | "/settings";
+type CrumbPath = "/dashboard" | "/users" | "/roles" | "/permissions" | "/account";
 
 interface Crumb {
   label: string;
@@ -12,19 +12,7 @@ const SECTION_LABELS: Record<string, string> = {
   users: "Users",
   roles: "Roles",
   permissions: "Permissions",
-  documents: "Documents",
-  storage: "Storage",
-  settings: "Settings",
-};
-
-const LEAF_LABELS: Record<string, string> = {
-  create: "Create",
-  edit: "Edit",
-  upload: "Upload",
-  usage: "Usage",
-  security: "Security",
-  profile: "Profile",
-  forbidden: "Access denied",
+  account: "Account",
 };
 
 function buildCrumbs(pathname: string): Crumb[] {
@@ -32,7 +20,7 @@ function buildCrumbs(pathname: string): Crumb[] {
   if (segments.length === 0) return [{ label: "Dashboard" }];
   const first = segments[0] ?? "";
   if (first === "dashboard") return [{ label: "Dashboard" }];
-  const crumbs: Crumb[] = [{ label: "Control plane", to: "/dashboard" }];
+  const crumbs: Crumb[] = [{ label: "Console", to: "/dashboard" }];
   if (first === "forbidden") return [...crumbs, { label: "Access denied" }];
   const section = SECTION_LABELS[first];
   if (!section) return [...crumbs, { label: "Page" }];
@@ -42,21 +30,8 @@ function buildCrumbs(pathname: string): Crumb[] {
 
   const second = segments[1];
   if (!second) return crumbs;
-
   if (second === "create") {
     crumbs.push({ label: "Create" });
-    return crumbs;
-  }
-  if (second === "upload") {
-    crumbs.push({ label: "Upload" });
-    return crumbs;
-  }
-  if (second === "usage") {
-    crumbs.push({ label: "Usage" });
-    return crumbs;
-  }
-  if (first === "settings") {
-    crumbs.push({ label: LEAF_LABELS[second] ?? "Settings" });
     return crumbs;
   }
   if (first === "users") {
@@ -64,16 +39,10 @@ function buildCrumbs(pathname: string): Crumb[] {
     if (segments[2] === "edit") crumbs.push({ label: "Edit" });
     return crumbs;
   }
-  if (first === "documents") {
-    crumbs.push({ label: "Document details" });
-    return crumbs;
-  }
   if (first === "roles") {
     crumbs.push({ label: "Role details" });
     return crumbs;
   }
-
-  crumbs.push({ label: LEAF_LABELS[second] ?? "Details" });
   return crumbs;
 }
 
@@ -101,7 +70,9 @@ export function Breadcrumbs() {
               ) : (
                 <span
                   aria-current={isLast ? "page" : undefined}
-                  className={isLast ? "truncate font-medium text-foreground" : "truncate text-muted-foreground"}
+                  className={
+                    isLast ? "truncate font-medium text-foreground" : "truncate text-muted-foreground"
+                  }
                 >
                   {crumb.label}
                 </span>

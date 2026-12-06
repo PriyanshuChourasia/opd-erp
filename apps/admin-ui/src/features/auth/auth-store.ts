@@ -1,42 +1,37 @@
 import { useSyncExternalStore } from "react";
 
-import { apiConfig, isMockMode } from "@/config/site";
+import { apiConfig } from "@/config/site";
 import { setAccessTokenProvider } from "@/lib/api/client";
 import type { AuthSession, AuthUser } from "./types";
 
-const STORAGE_KEY = "admin-ui.demo-session";
+const STORAGE_KEY = "sonoscan.admin.session";
 const listeners = new Set<() => void>();
 let session: AuthSession | null = null;
 let expiryTimer: number | undefined;
 
 interface PersistedSession {
   user: AuthUser;
+  token: string;
   expiresAt: number;
-  mode: "demo";
 }
 
 function isPersistedSession(value: unknown): value is PersistedSession {
   if (typeof value !== "object" || value === null) return false;
   const candidate = value as Record<string, unknown>;
-  if (
-    typeof candidate.expiresAt !== "number" ||
-    candidate.mode !== "demo" ||
-    typeof candidate.user !== "object" ||
-    candidate.user === null
-  ) {
-    return false;
-  }
+  if (typeof candidate.token !== "string" || candidate.token === "") return false;
+  if (typeof candidate.expiresAt !== "number") return false;
+  if (typeof candidate.user !== "object" || candidate.user === null) return false;
   const user = candidate.user as Record<string, unknown>;
   return (
     typeof user.id === "string" &&
     typeof user.name === "string" &&
     typeof user.email === "string" &&
+    Array.isArray(user.roles) &&
     Array.isArray(user.permissions)
   );
 }
 
 function readPersistedSession(): AuthSession | null {
-  if (!isMockMode || !apiConfig.demoAuth) return null;
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
@@ -45,11 +40,7 @@ function readPersistedSession(): AuthSession | null {
       window.sessionStorage.removeItem(STORAGE_KEY);
       return null;
     }
-    return {
-      user: parsed.user,
-      expiresAt: parsed.expiresAt,
-      mode: "demo",
-    };
+    return { user: parsed.user, token: parsed.token, expiresAt: parsed.expiresAt };
   } catch {
     return null;
   }
@@ -57,18 +48,20 @@ function readPersistedSession(): AuthSession | null {
 
 function persistSession(next: AuthSession | null) {
   try {
-    if (!next || next.mode !== "demo") {
+    if (!next) {
       window.sessionStorage.removeItem(STORAGE_KEY);
       return;
     }
     const persisted: PersistedSession = {
       user: next.user,
+      token: next.token,
       expiresAt: next.expiresAt,
-      mode: "demo",
     };
+    // sessionStorage (not localStorage): the token is cleared when the tab closes
+    // and is never shared across browser sessions.
     window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
   } catch {
-    // Session persistence is optional; authentication still works in memory.
+    // Storage can be blocked; authentication still works for the current tab.
   }
 }
 
@@ -90,7 +83,7 @@ function emit() {
 session = readPersistedSession();
 scheduleExpiry(session);
 
-setAccessTokenProvider(() => session?.accessToken);
+setAccessTokenProvider(() => authStore.getAccessToken());
 
 export const authStore = {
   subscribe(listener: () => void) {
@@ -110,7 +103,8 @@ export const authStore = {
     return session;
   },
   getAccessToken(): string | undefined {
-    return session?.accessToken;
+    const current = authStore.getSession();
+    return current?.token;
   },
   setSession(next: AuthSession) {
     session = next;
@@ -118,12 +112,9 @@ export const authStore = {
     scheduleExpiry(next);
     emit();
   },
-  updateUser(patch: Partial<AuthUser>) {
+  updateUser(user: AuthUser) {
     if (!session) return;
-    session = {
-      ...session,
-      user: { ...session.user, ...patch },
-    };
+    session = { ...session, user };
     persistSession(session);
     emit();
   },
@@ -135,10 +126,11 @@ export const authStore = {
   },
 };
 
+/** Client-side expiry used when the backend does not return an explicit timestamp. */
+export function sessionExpiryFromNow(): number {
+  return Date.now() + apiConfig.sessionTtlMs;
+}
+
 export function useAuthSession(): AuthSession | null {
-  return useSyncExternalStore(
-    authStore.subscribe,
-    authStore.getSnapshot,
-    authStore.getSnapshot,
-  );
+  return useSyncExternalStore(authStore.subscribe, authStore.getSnapshot, authStore.getSnapshot);
 }

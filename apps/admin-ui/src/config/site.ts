@@ -1,16 +1,17 @@
 export const appConfig = {
-  name: "Admin",
-  descriptor: "Control plane",
-  version: "0.1.0",
-  supportEmail: "admin@example.test",
+  name: "Sonoscan Admin",
+  descriptor: "Access control",
+  version: "0.2.0",
+  supportEmail: "admin@sonoscan.local",
 } as const;
 
-export type ApiMode = "mock" | "http";
-
+/**
+ * The Laravel API is expected at VITE_API_BASE_URL (for example
+ * http://localhost:8100/api). Authentication uses Sanctum personal access
+ * tokens carried as Bearer credentials; no cookie session is assumed.
+ */
 export const apiConfig = {
-  mode: (import.meta.env.VITE_API_MODE === "http" ? "http" : "mock") as ApiMode,
-  baseUrl: import.meta.env.VITE_API_BASE_URL ?? "/api",
-  demoAuth: import.meta.env.VITE_DEMO_AUTH !== "false",
+  baseUrl: (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "/api",
+  /** Client-side session lifetime; mirrors the backend token expiration (8 hours). */
+  sessionTtlMs: 1000 * 60 * 60 * 8,
 } as const;
-
-export const isMockMode = apiConfig.mode === "mock";

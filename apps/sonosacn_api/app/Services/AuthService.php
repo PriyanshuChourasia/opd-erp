@@ -28,12 +28,12 @@ class AuthService
         $token = Str::random(64);
 
         cache()->put(
-            'password_reset:' . $token,
+            'password_reset:'.$token,
             ['email' => $email],
             now()->addMinutes(60)
         );
 
-        $resetUrl = config('app.url') . "/reset-password?token={$token}";
+        $resetUrl = config('app.url')."/reset-password?token={$token}";
 
         Mail::raw("Click here to reset your password: {$resetUrl}", function ($message) use ($email) {
             $message->to($email)->subject('Reset your password');
@@ -42,13 +42,13 @@ class AuthService
 
     public function resetPassword(string $token, string $email, string $password): void
     {
-        $payload = cache()->get('password_reset:' . $token);
+        $payload = cache()->get('password_reset:'.$token);
 
         if (! $payload || $payload['email'] !== $email) {
             throw new \RuntimeException('Invalid or expired password reset token.');
         }
 
-        cache()->forget('password_reset:' . $token);
+        cache()->forget('password_reset:'.$token);
 
         User::where('email', $email)->update([
             'password' => Hash::make($password),

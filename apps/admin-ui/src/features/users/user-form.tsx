@@ -5,21 +5,19 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { useAuthSession } from "@/features/auth/auth-store";
+import { useCan } from "@/features/auth/use-can";
+import { useRoles } from "@/features/roles/hooks";
 import { ApiError } from "@/lib/api/errors";
-import type { Role } from "@/features/roles/types";
-import { useCreateUser, useUpdateUser } from "./hooks";
+import { usersService } from "./api/users.service";
+import { useAssignUserRoles, useCreateUser, useUpdateUser } from "./hooks";
 import { userFormSchema, type UserFormValues } from "./schemas";
-import type { AdminUser, CreateUserInput, UpdateUserInput } from "./types";
+import type { AdminUser } from "./types";
 
 function FormError({ message }: { message?: string }) {
   if (!message) return null;
@@ -28,182 +26,297 @@ function FormError({ message }: { message?: string }) {
 
 export function UserForm({
   user,
-  roles,
   onCancel,
   onSuccess,
 }: {
   user?: AdminUser;
-  roles: Role[];
   onCancel: () => void;
   onSuccess: (user: AdminUser) => void;
 }) {
+  const isEdit = Boolean(user);
+  const session = useAuthSession();
+  const canAssignRoles = useCan("users.roles.sync");
+  const rolesQuery = useRoles();
   const create = useCreateUser();
   const update = useUpdateUser(user?.id ?? "");
-  const mutation = user ? update : create;
+  const assignRoles = useAssignUserRoles(user?.id ?? "");
+  const [formError, setFormError] = React.useState<string | null>(null);
+
+  const isSelf = Boolean(user && session?.user.id === user.id);
+  const roles = rolesQuery.data ?? [];
+
   const {
     register,
     handleSubmit,
     control,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<UserFormValues>({
     resolver: zodResolver(userFormSchema),
     defaultValues: {
       name: user?.name ?? "",
       email: user?.email ?? "",
-      title: user?.title ?? "",
-      roleId:
-        user?.roleId ??
-        roles.find((role) => role.name === "Contributor")?.id ??
-        roles[0]?.id ??
-        "",
-      status: user?.status ?? "invited",
+      password: "",
+      confirmPassword: "",
+      isActive: user?.is_active ?? true,
+      roleIds: user?.roles.map((role) => role.id) ?? [],
     },
   });
 
+  const busy = isSubmitting || create.isPending || update.isPending || assignRoles.isPending;
+
   const onSubmit = handleSubmit(async (values) => {
+    setFormError(null);
+
+    if (!isEdit && !values.password) {
+      setError("password", { message: "Enter a password for the new account" });
+      return;
+    }
+
+    const passwordInput =
+      values.password && values.confirmPassword
+        ? {
+            password: values.password,
+            password_confirmation: values.confirmPassword,
+          }
+        : {};
+
     try {
-      const input = {
+      if (user) {
+        const updated = await update.mutateAsync({
+          name: values.name,
+          email: values.email,
+          is_active: values.isActive,
+          ...passwordInput,
+        });
+
+        if (canAssignRoles && !isSelf) {
+          const currentRoleIds = user.roles.map((role) => role.id);
+          const changed =
+            values.roleIds.length !== currentRoleIds.length ||
+            values.roleIds.some((id) => !currentRoleIds.includes(id));
+          if (changed) await assignRoles.mutateAsync(values.roleIds);
+        }
+
+        toast.success("User updated");
+        onSuccess(updated);
+        return;
+      }
+
+      const created = await create.mutateAsync({
         name: values.name,
         email: values.email,
-        title: values.title,
-        roleId: values.roleId,
-        status: values.status,
-      };
-      const saved = user
-        ? await update.mutateAsync(input satisfies UpdateUserInput)
-        : await create.mutateAsync(input satisfies CreateUserInput);
-      toast.success(user ? "User updated" : "User added to the demo workspace");
-      onSuccess(saved);
-    } catch {
-      // The mutation error is rendered below.
+        password: values.password ?? "",
+        password_confirmation: values.confirmPassword ?? "",
+        is_active: values.isActive,
+      });
+
+      if (canAssignRoles && values.roleIds.length > 0) {
+        try {
+          await usersService.assignRoles(created.id, values.roleIds);
+        } catch (error) {
+          toast.warning("User created, but roles could not be assigned.", {
+            description:
+              error instanceof ApiError ? error.message : "Assign roles from the user page.",
+          });
+        }
+      }
+
+      toast.success("User created");
+      onSuccess(created);
+    } catch (error) {
+      const message =
+        error instanceof ApiError ? error.message : "The account could not be saved.";
+      setFormError(message);
     }
   });
 
-  const errorMessage =
-    mutation.error instanceof ApiError ? mutation.error.message : null;
-  const busy = isSubmitting || mutation.isPending;
-
   return (
-    <form onSubmit={onSubmit} noValidate className="max-w-2xl">
-      <div className="mb-4">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeftIcon className="size-3.5" /> {user ? "Back to user" : "Back to users"}
-        </button>
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <button
+        type="button"
+        onClick={onCancel}
+        className="inline-flex w-fit items-center gap-1.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeftIcon className="size-3.5" /> {isEdit ? "Back to user" : "Back to users"}
+      </button>
+
+      <div className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <Card>
+          <CardHeader>
+            <CardTitle>{isEdit ? "Account details" : "New account"}</CardTitle>
+            <p className="text-[0.6875rem] text-muted-foreground">
+              {isEdit ? "Update profile and sign-in state." : "Create a user with a password."}
+            </p>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-5">
+            {formError ? (
+              <div
+                role="alert"
+                className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-[0.75rem] leading-relaxed text-destructive"
+              >
+                {formError}
+              </div>
+            ) : null}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="user-name">Full name</Label>
+                <Input
+                  id="user-name"
+                  placeholder="e.g. Alex Morgan"
+                  autoComplete="off"
+                  aria-invalid={Boolean(errors.name)}
+                  {...register("name")}
+                />
+                <FormError message={errors.name?.message} />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="user-email">Email address</Label>
+                <Input
+                  id="user-email"
+                  type="email"
+                  placeholder="alex@company.com"
+                  autoComplete="off"
+                  aria-invalid={Boolean(errors.email)}
+                  {...register("email")}
+                />
+                <FormError message={errors.email?.message} />
+              </div>
+            </div>
+
+            <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="user-password">
+                  {isEdit ? "New password" : "Password"}
+                  {isEdit ? (
+                    <span className="font-normal text-muted-foreground">(optional)</span>
+                  ) : null}
+                </Label>
+                <Input
+                  id="user-password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder={isEdit ? "Leave blank to keep current" : "At least 8 characters"}
+                  aria-invalid={Boolean(errors.password)}
+                  {...register("password")}
+                />
+                <FormError message={errors.password?.message} />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="user-password-confirm">Confirm password</Label>
+                <Input
+                  id="user-password-confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Repeat the password"
+                  aria-invalid={Boolean(errors.confirmPassword)}
+                  {...register("confirmPassword")}
+                />
+                <FormError message={errors.confirmPassword?.message} />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+              <div>
+                <p className="text-[0.8125rem] font-medium">Account active</p>
+                <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">
+                  Inactive accounts cannot sign in.
+                </p>
+              </div>
+              <Controller
+                control={control}
+                name="isActive"
+                render={({ field }) => (
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    aria-label="Account active"
+                  />
+                )}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Role assignment</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {!canAssignRoles ? (
+              <p className="text-[0.6875rem] leading-relaxed text-muted-foreground">
+                Your account cannot assign roles. Existing roles stay unchanged.
+              </p>
+            ) : isSelf ? (
+              <p className="text-[0.6875rem] leading-relaxed text-muted-foreground">
+                You cannot change your own roles. Ask another administrator.
+              </p>
+            ) : rolesQuery.isError ? (
+              <p className="text-[0.6875rem] leading-relaxed text-destructive">
+                Roles could not be loaded.
+              </p>
+            ) : (
+              <>
+                {roles.map((role) => {
+                  const id = `assign-role-${role.id}`;
+                  return (
+                    <Controller
+                      key={role.id}
+                      control={control}
+                      name="roleIds"
+                      render={({ field }) => {
+                        const checked = field.value.includes(role.id);
+                        return (
+                          <div className="flex items-start gap-2.5">
+                            <Checkbox
+                              id={id}
+                              checked={checked}
+                              onCheckedChange={(value) =>
+                                field.onChange(
+                                  value === true
+                                    ? [...field.value, role.id]
+                                    : field.value.filter((roleId) => roleId !== role.id),
+                                )
+                              }
+                            />
+                            <label htmlFor={id} className="min-w-0 cursor-pointer">
+                              <span className="block text-[0.75rem] font-medium">
+                                {role.display_name || role.name}
+                              </span>
+                              <span className="mt-0.5 block text-[0.625rem] text-muted-foreground">
+                                {role.description || `${role.permission_count ?? 0} permissions`}
+                              </span>
+                            </label>
+                          </div>
+                        );
+                      }}
+                    />
+                  );
+                })}
+                {roles.length === 0 ? (
+                  <p className="text-[0.6875rem] text-muted-foreground">No roles available.</p>
+                ) : (
+                  <p className="mt-1 border-t border-border pt-3 text-[0.625rem] leading-relaxed text-muted-foreground">
+                    Roles can be adjusted later. The API limits assignments to your own permission
+                    scope.
+                  </p>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle>{user ? "Edit user details" : "New workspace user"}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Profile details and role assignment. Access is enforced by the backend, not this
-              form.
-            </p>
-          </div>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-5">
-          {errorMessage ? (
-            <div
-              role="alert"
-              className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-[0.75rem] text-destructive"
-            >
-              {errorMessage}
-            </div>
-          ) : null}
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="user-name">Full name</Label>
-              <Input
-                id="user-name"
-                placeholder="e.g. Alex Morgan"
-                aria-invalid={Boolean(errors.name)}
-                {...register("name")}
-              />
-              <FormError message={errors.name?.message} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="user-email">Email address</Label>
-              <Input
-                id="user-email"
-                type="email"
-                placeholder="alex@company.com"
-                aria-invalid={Boolean(errors.email)}
-                {...register("email")}
-              />
-              <FormError message={errors.email?.message} />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="user-title">Title</Label>
-            <Input
-              id="user-title"
-              placeholder="e.g. Operations associate"
-              aria-invalid={Boolean(errors.title)}
-              {...register("title")}
-            />
-            <FormError message={errors.title?.message} />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="user-role">Role</Label>
-              <Controller
-                control={control}
-                name="roleId"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="user-role" aria-invalid={Boolean(errors.roleId)}>
-                      <SelectValue placeholder="Choose a role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {roles.map((role) => (
-                        <SelectItem key={role.id} value={role.id}>
-                          {role.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              <FormError message={errors.roleId?.message} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="user-status">Account status</Label>
-              <Controller
-                control={control}
-                name="status"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="user-status">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="invited">Invited</SelectItem>
-                      <SelectItem value="suspended">Suspended</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-          </div>
-        </CardContent>
-        <CardFooter className="justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={busy}>
-            {busy ? <Loader2Icon className="animate-spin" /> : null}
-            {busy ? "Saving…" : user ? "Save changes" : "Create user"}
-          </Button>
-        </CardFooter>
-      </Card>
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={busy}>
+          {busy ? <Loader2Icon className="animate-spin" /> : null}
+          {busy ? "Saving…" : isEdit ? "Save changes" : "Create user"}
+        </Button>
+      </div>
     </form>
   );
 }

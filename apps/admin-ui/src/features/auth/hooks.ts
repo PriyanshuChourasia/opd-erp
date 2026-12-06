@@ -32,14 +32,14 @@ export function useRequestPasswordReset() {
 
 export function useResetPassword() {
   return useMutation({
-    mutationFn: (input: { email: string; password: string }) => authService.resetPassword(input),
+    mutationFn: (input: { email: string; token: string; password: string }) =>
+      authService.resetPassword(input),
   });
 }
 
 export function useUpdateProfile() {
   return useMutation({
-    mutationFn: ({ user, input }: { user: Parameters<typeof authService.updateProfile>[0]; input: ProfileInput }) =>
-      authService.updateProfile(user, input),
+    mutationFn: (input: ProfileInput) => authService.updateProfile(input),
     onSuccess: (user) => {
       authStore.updateUser(user);
     },

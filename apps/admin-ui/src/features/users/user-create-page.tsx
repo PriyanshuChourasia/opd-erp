@@ -1,29 +1,22 @@
 import { useNavigate } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/shared/page-header";
-import { useRoles } from "@/features/roles/hooks";
 import { UserForm } from "./user-form";
 
 export function UserCreatePage() {
   const navigate = useNavigate();
-  const { data: roles } = useRoles();
 
   return (
-    <div className="animate-fade-up">
+    <div className="animate-fade-up flex flex-col gap-5">
       <PageHeader
-        eyebrow="Access · New user"
-        title="Invite a user"
-        description="Create the account record and assign an initial role. Invitation delivery and authentication are backend responsibilities."
+        eyebrow="Access control"
+        title="Create user"
+        description="Create an account, set an initial password and optionally assign roles."
       />
-      <div className="mt-5">
-        <UserForm
-          roles={roles}
-          onCancel={() => void navigate({ to: "/users" })}
-          onSuccess={(user) =>
-            void navigate({ to: "/users/$userId", params: { userId: user.id } })
-          }
-        />
-      </div>
+      <UserForm
+        onCancel={() => void navigate({ to: "/users" })}
+        onSuccess={(user) => void navigate({ to: "/users/$userId", params: { userId: user.id } })}
+      />
     </div>
   );
 }

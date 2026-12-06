@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Roles\SyncUserRolesRequest;
 use App\Http\Resources\RoleCollection;
+use App\Http\Resources\RoleResource;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -42,7 +43,7 @@ class UserRoleController extends Controller
 
         $invalidSystemRoles = array_intersect($requestedRoleIds, $systemRoles->toArray());
 
-        if (!empty($invalidSystemRoles)) {
+        if (! empty($invalidSystemRoles)) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'System roles cannot be assigned or removed via this endpoint.',
@@ -50,11 +51,21 @@ class UserRoleController extends Controller
         }
 
         $roleModels = Role::whereIn('id', $requestedRoleIds)->get();
-        $user->roles()->sync($roleModels->pluck('id'));
+
+        // Preserve system roles already held by the target user so this endpoint cannot
+        // be used to strip administrator privileges by omitting them from the payload.
+        $existingSystemRoleIds = $user->roles()->where('is_system', true)->pluck('roles.id');
+
+        $syncIds = $roleModels->pluck('id')
+            ->merge($existingSystemRoleIds)
+            ->unique()
+            ->values();
+
+        $user->roles()->sync($syncIds);
 
         return response()->json([
             'status' => 'success',
-            'data' => new RoleCollection($user->fresh()->roles()->paginate(15)),
+            'data' => RoleResource::collection($user->fresh()->roles()->orderBy('name')->get())->resolve($request),
             'message' => 'Roles synchronized successfully.',
         ]);
     }

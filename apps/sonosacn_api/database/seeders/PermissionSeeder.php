@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Permission;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class PermissionSeeder extends Seeder
 {
@@ -37,14 +38,24 @@ class PermissionSeeder extends Seeder
         ];
 
         foreach ($permissions as $perm) {
-            $exists = Permission::where('name', $perm['name'])->exists();
-            if (! $exists) {
-                $p = new Permission($perm);
-                if (empty($p->id)) {
-                    $p->id = (string) \Illuminate\Support\Str::uuid();
+            $existing = Permission::where('name', $perm['name'])->first();
+
+            if ($existing) {
+                // Backfill the stable slug for records seeded before slugs existed.
+                if (empty($existing->slug)) {
+                    $existing->slug = $perm['name'];
+                    $existing->saveQuietly();
                 }
-                $p->save();
+
+                continue;
             }
+
+            $p = new Permission($perm);
+            $p->slug = $perm['name'];
+            if (empty($p->id)) {
+                $p->id = (string) Str::uuid();
+            }
+            $p->saveQuietly();
         }
     }
 }

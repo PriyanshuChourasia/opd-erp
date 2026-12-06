@@ -15,12 +15,11 @@ class StoreRoleRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255', 'unique:roles,name'],
-            'slug' => ['required', 'string', 'max:255', 'unique:roles,slug'],
+            'slug' => ['sometimes', 'string', 'max:255', 'unique:roles,slug'],
             'display_name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string'],
-            'is_system' => ['sometimes', 'boolean'],
             'permissions' => ['sometimes', 'array'],
-            'permissions.*' => ['uuid'],
+            'permissions.*' => ['uuid', 'exists:permissions,id'],
         ];
     }
 }

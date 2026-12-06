@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Roles\StoreRoleRequest;
-use App\Http\Requests\Roles\UpdateRoleRequest;
 use App\Http\Requests\Roles\SyncRolePermissionsRequest;
+use App\Http\Requests\Roles\UpdateRoleRequest;
+use App\Http\Resources\PermissionCollection;
 use App\Http\Resources\RoleCollection;
 use App\Http\Resources\RoleResource;
 use App\Models\Permission;
@@ -35,7 +36,7 @@ class RoleController extends Controller
             $query->where('is_system', $request->query('status') === 'system');
         }
 
-        $roles = $query->orderBy('name')->paginate($perPage);
+        $roles = $query->withCount('permissions')->orderBy('name')->paginate($perPage);
 
         return new RoleCollection($roles);
     }
@@ -47,7 +48,7 @@ class RoleController extends Controller
 
         $role = Role::create($data);
 
-        if (!empty($permissions)) {
+        if (! empty($permissions)) {
             $permissionModels = Permission::whereIn('id', $permissions)->get();
             $role->permissions()->sync($permissionModels->pluck('id'));
         }
@@ -99,19 +100,19 @@ class RoleController extends Controller
             ], 403);
         }
 
-        $assignedUsers = $role->users()->exists();
+        $assignedUsers = $role->users()->count();
 
         $role->delete();
 
         return response()->json([
             'status' => 'success',
-            'message' => $assignedUsers
-                ? 'Role deleted. It was assigned to ' . $assignedUsers . ' user(s).'
+            'message' => $assignedUsers > 0
+                ? "Role deleted. It was detached from {$assignedUsers} user(s)."
                 : 'Role deleted successfully.',
         ]);
     }
 
-    public function permissions(Request $request, string $id): RoleResource
+    public function permissions(Request $request, string $id): PermissionCollection
     {
         $role = Role::findOrFail($id);
 
@@ -123,9 +124,7 @@ class RoleController extends Controller
             ->orderBy('action')
             ->paginate($perPage);
 
-        $role->setRelation('permissions', $permissions);
-
-        return new RoleResource($role);
+        return new PermissionCollection($permissions);
     }
 
     public function syncPermissions(SyncRolePermissionsRequest $request, string $id): JsonResponse

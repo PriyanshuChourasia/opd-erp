@@ -5,12 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Str;
 
 class Role extends Model
 {
     use HasFactory;
 
     protected $keyType = 'string';
+
     public $incrementing = false;
 
     protected $fillable = [
@@ -29,7 +31,7 @@ class Role extends Model
     {
         static::creating(function (Role $role) {
             if (empty($role->id)) {
-                $role->id = (string) \Illuminate\Support\Str::uuid();
+                $role->id = (string) Str::uuid();
             }
         });
 
@@ -53,11 +55,12 @@ class Role extends Model
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(
-            config('auth.providers.users.model', App::class),
+        return $this->morphedByMany(
+            User::class,
+            'model',
             'model_has_roles',
             'role_id',
             'model_id'
-        )->where('model_type', self::class === \App\Models\Role::class ? \App\Models\Role::class : config('auth.providers.users.model', App::class));
+        );
     }
 }

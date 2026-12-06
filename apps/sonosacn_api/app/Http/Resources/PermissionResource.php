@@ -15,7 +15,7 @@ class PermissionResource extends JsonResource
             'slug' => $this->slug ?? $this->name,
             'display_name' => $this->display_name,
             'description' => $this->description,
-            'resource' => $this->resource,
+            'resource' => $this->getAttribute('resource'),
             'action' => $this->action,
         ];
     }

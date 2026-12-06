@@ -9,10 +9,11 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API v1 Routes
+| API Routes
 |--------------------------------------------------------------------------
 |
-| Prefix: /api/v1
+| Authentication and user endpoints live under /api (existing contract).
+| Role, permission and user-role endpoints are versioned under /api/v1.
 |
 */
 
@@ -29,7 +30,7 @@ Route::prefix('auth')->group(function () {
 
 // Protected API routes
 Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
-    // Users
+    // Users (existing /api/users contract)
     Route::get('users', [UsersController::class, 'index']);
     Route::post('users', [UsersController::class, 'store']);
     Route::get('users/{id}', [UsersController::class, 'show']);
@@ -37,29 +38,23 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::delete('users/{id}', [UsersController::class, 'destroy']);
     Route::patch('users/{id}/status', [UsersController::class, 'changeStatus']);
 
-    // Roles
-    Route::get('roles', [RoleController::class, 'index'])->middleware('permission:roles.view');
-    Route::post('roles', [RoleController::class, 'store'])->middleware('permission:roles.create');
-    Route::get('roles/{id}', [RoleController::class, 'show'])->middleware('permission:roles.view');
-    Route::patch('roles/{id}', [RoleController::class, 'update'])->middleware('permission:roles.update');
-    Route::delete('roles/{id}', [RoleController::class, 'destroy'])->middleware('permission:roles.delete');
-    Route::get('roles/{id}/permissions', [RoleController::class, 'permissions'])->middleware('permission:roles.view');
-    Route::put('roles/{id}/permissions', [RoleController::class, 'syncPermissions'])->middleware('permission:roles.permissions.sync');
+    // Versioned RBAC endpoints — /api/v1
+    Route::prefix('v1')->group(function () {
+        // Roles
+        Route::get('roles', [RoleController::class, 'index'])->middleware('permission:roles.view');
+        Route::post('roles', [RoleController::class, 'store'])->middleware('permission:roles.create');
+        Route::get('roles/{id}', [RoleController::class, 'show'])->middleware('permission:roles.view');
+        Route::patch('roles/{id}', [RoleController::class, 'update'])->middleware('permission:roles.update');
+        Route::delete('roles/{id}', [RoleController::class, 'destroy'])->middleware('permission:roles.delete');
+        Route::get('roles/{id}/permissions', [RoleController::class, 'permissions'])->middleware('permission:roles.view');
+        Route::put('roles/{id}/permissions', [RoleController::class, 'syncPermissions'])->middleware('permission:roles.permissions.sync');
 
-    // Permissions
-    Route::get('permissions', [PermissionController::class, 'index'])->middleware('permission:permissions.view');
-    Route::get('permissions/{id}', [PermissionController::class, 'show'])->middleware('permission:permissions.view');
+        // Permissions
+        Route::get('permissions', [PermissionController::class, 'index'])->middleware('permission:permissions.view');
+        Route::get('permissions/{id}', [PermissionController::class, 'show'])->middleware('permission:permissions.view');
 
-    // User roles
-    Route::get('users/{userId}/roles', [UserRoleController::class, 'roles'])->middleware('permission:users.roles.view');
-    Route::put('users/{userId}/roles', [UserRoleController::class, 'syncRoles'])->middleware('permission:users.roles.sync');
+        // User roles
+        Route::get('users/{userId}/roles', [UserRoleController::class, 'roles'])->middleware('permission:users.roles.view');
+        Route::put('users/{userId}/roles', [UserRoleController::class, 'syncRoles'])->middleware('permission:users.roles.sync');
+    });
 });
-
-// Health is also available under v1 for completeness
-Route::get('/health', function () {
-    return response()->json([
-        'status' => 'ok',
-        'service' => config('app.name'),
-        'environment' => app()->environment(),
-    ]);
-})->name('api.v1.health');

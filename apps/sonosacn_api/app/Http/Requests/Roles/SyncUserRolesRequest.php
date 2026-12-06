@@ -14,7 +14,7 @@ class SyncUserRolesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'roles' => ['required', 'array'],
+            'roles' => ['present', 'array'],
             'roles.*' => ['uuid', 'exists:roles,id'],
         ];
     }

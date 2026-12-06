@@ -14,11 +14,10 @@ class UpdateRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'string', 'max:255', 'unique:roles,name,' . $this->route('id')],
-            'slug' => ['sometimes', 'string', 'max:255', 'unique:roles,slug,' . $this->route('id')],
+            'name' => ['sometimes', 'string', 'max:255', 'unique:roles,name,'.$this->route('id')],
+            'slug' => ['sometimes', 'string', 'max:255', 'unique:roles,slug,'.$this->route('id')],
             'display_name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string'],
-            'is_system' => ['sometimes', 'boolean'],
         ];
     }
 }

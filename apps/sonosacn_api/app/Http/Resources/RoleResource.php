@@ -16,7 +16,13 @@ class RoleResource extends JsonResource
             'display_name' => $this->display_name,
             'description' => $this->description,
             'is_system' => (bool) $this->is_system,
-            'permission_count' => $this->when($request->routeIs('roles.permissions.index') || $request->has('include_permissions'), $this->permissions->count()),
+            'permission_count' => $this->when(
+                $this->relationLoaded('permissions') || array_key_exists('permissions_count', $this->getAttributes()),
+                fn () => $this->permissions_count ?? $this->permissions->count(),
+            ),
+            'permissions' => PermissionResource::collection($this->whenLoaded('permissions')),
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

@@ -7,6 +7,55 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Sonoscan API
+
+Laravel 13 JSON API with Sanctum token authentication, UUID users, and role-based access control.
+PostgreSQL (`admin_platform` dev, `admin_platform_test` tests). Run `php artisan test` for the
+suite and `php artisan db:seed` for baseline roles/permissions.
+
+Protected endpoints require `Authorization: Bearer <token>`. Errors use
+`{"status":"error","message":...}` (plus `errors` on 422). Paginated endpoints use
+`data` / `links` / `meta`.
+
+### Authentication and users — `/api`
+
+| Method | Path |
+|---|---|
+| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/refresh` |
+| GET | `/api/auth/me` |
+| POST | `/api/auth/forgot-password`, `/api/auth/reset-password` |
+| GET/POST | `/api/users` |
+| GET/PATCH/DELETE | `/api/users/{id}` |
+| PATCH | `/api/users/{id}/status` |
+
+### Roles, permissions and user roles — `/api/v1`
+
+| Method | Path | Required permission |
+|---|---|---|
+| GET | `/api/v1/roles` | `roles.view` |
+| POST | `/api/v1/roles` | `roles.create` |
+| GET | `/api/v1/roles/{id}` | `roles.view` |
+| PATCH | `/api/v1/roles/{id}` | `roles.update` |
+| DELETE | `/api/v1/roles/{id}` | `roles.delete` |
+| GET | `/api/v1/roles/{id}/permissions` | `roles.view` |
+| PUT | `/api/v1/roles/{id}/permissions` | `roles.permissions.sync` |
+| GET | `/api/v1/permissions` | `permissions.view` |
+| GET | `/api/v1/permissions/{id}` | `permissions.view` |
+| GET | `/api/v1/users/{userId}/roles` | `users.roles.view` |
+| PUT | `/api/v1/users/{userId}/roles` | `users.roles.sync` |
+
+- Permission IDs are validated against the seeded, application-defined permission registry
+  (15 permissions); permissions are not created or deleted through the API.
+- Role creation accepts `name`, optional `slug` (auto-generated from `name` when omitted),
+  `display_name`, `description`, and optional `permissions[]` UUIDs.
+- Permission sync accepts `permissions` (array of permission UUIDs; empty clears).
+- User-role sync accepts `roles` (array of role UUIDs; empty clears). It rejects system roles,
+  self-modification, and preserves system roles the user already holds.
+- System roles (`admin`, `manager`, `viewer`) cannot be updated or deleted, and `is_system`
+  cannot be changed through the API.
+
+See `AGENTS.md` for architecture, seed data, and operational details.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

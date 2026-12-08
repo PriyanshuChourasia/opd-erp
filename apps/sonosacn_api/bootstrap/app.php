@@ -3,6 +3,8 @@
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\CheckRole;
 use App\Providers\AppServiceProvider;
+use App\Services\Documents\DocumentException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -46,6 +48,30 @@ return Application::configure(basePath: dirname(__DIR__))
                 'status' => 'error',
                 'message' => 'Unauthenticated.',
             ], 401);
+        });
+
+        $exceptions->render(function (AuthorizationException $e, Request $request) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 'FORBIDDEN',
+                'message' => 'This action is unauthorized.',
+            ], 403);
+        });
+
+        // Document validation/storage failures carry a client-safe message and a
+        // stable code so the admin UI can render actionable feedback.
+        $exceptions->render(function (DocumentException $e, Request $request) {
+            $payload = [
+                'status' => 'error',
+                'code' => $e->errorCode,
+                'message' => $e->getMessage(),
+            ];
+
+            if ($e->field !== null) {
+                $payload['errors'] = [$e->field => [$e->getMessage()]];
+            }
+
+            return response()->json($payload, $e->status);
         });
     })->withProviders([
         AppServiceProvider::class,

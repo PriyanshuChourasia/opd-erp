@@ -27,6 +27,14 @@ class RoleSeeder extends Seeder
             'permissions.view',
             'users.roles.view',
             'users.roles.sync',
+            'documents.view',
+            'documents.upload',
+            'documents.update',
+            'documents.delete',
+            'documents.download',
+            'documents.manage_categories',
+            'documents.manage_storage',
+            'documents.view_audit',
         ])->pluck('id');
 
         $viewerPermissions = Permission::whereIn('name', [
@@ -36,6 +44,8 @@ class RoleSeeder extends Seeder
             'roles.view',
             'permissions.view',
             'users.roles.view',
+            'documents.view',
+            'documents.download',
         ])->pluck('id');
 
         $managerPermissions = Permission::whereIn('name', [
@@ -52,6 +62,12 @@ class RoleSeeder extends Seeder
             'permissions.view',
             'users.roles.view',
             'users.roles.sync',
+            'documents.view',
+            'documents.upload',
+            'documents.update',
+            'documents.download',
+            'documents.manage_categories',
+            'documents.view_audit',
         ])->pluck('id');
 
         $this->createRole('admin', 'admin', 'Administrator', 'Full system access. Can manage all users, roles, and permissions.', true, $adminPermissions);

@@ -54,6 +54,32 @@ Protected endpoints require `Authorization: Bearer <token>`. Errors use
 - System roles (`admin`, `manager`, `viewer`) cannot be updated or deleted, and `is_system`
   cannot be changed through the API.
 
+### Documents — `/api/v1`
+
+Private document and image management: categories, validated uploads, metadata, versioning, soft
+delete/restore, explicit access grants, audit trail, storage statistics/health, and authorized
+download/preview plus short-lived signed links.
+
+| Method | Path | Required permission |
+|---|---|---|
+| GET/POST | `/api/v1/documents` | `documents.view` / `documents.upload` |
+| GET/PATCH/DELETE | `/api/v1/documents/{document}` | `documents.view` / `documents.update` / `documents.delete` |
+| POST | `/api/v1/documents/{document}/restore` | `documents.delete` |
+| PUT | `/api/v1/documents/{document}/content` | `documents.update` |
+| GET | `/api/v1/documents/{document}/download`, `/preview` | `documents.download` |
+| POST | `/api/v1/documents/{document}/link` | `documents.download` |
+| GET | `/api/v1/documents/{document}/versions` | `documents.view` |
+| GET/PUT | `/api/v1/documents/{document}/access` | `documents.update` |
+| GET | `/api/v1/documents/{document}/audit` | `documents.view_audit` |
+| GET/POST | `/api/v1/documents/categories` | `documents.view` / `documents.manage_categories` |
+| PATCH/DELETE | `/api/v1/documents/categories/{category}` | `documents.manage_categories` |
+| GET | `/api/v1/documents/stats`, `/storage/health` | `documents.manage_storage` |
+
+Binaries live on a private Laravel disk (`storage/app/private` by default, configurable to S3);
+metadata lives in PostgreSQL. The public identifier is the document UUID — storage keys are never
+exposed. See **`DOCUMENTS.md`** for the schema, validation pipeline, authorization model, delivery
+headers and the contract for the future Sonoscan client.
+
 See `AGENTS.md` for architecture, seed data, and operational details.
 
 ## About Laravel

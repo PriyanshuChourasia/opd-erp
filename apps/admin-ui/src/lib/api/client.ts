@@ -90,3 +90,35 @@ export async function apiDelete<T>(url: string, config?: AxiosRequestConfig): Pr
   const response = await apiClient.delete<T>(url, config);
   return response.data;
 }
+
+/**
+ * Multipart upload. Axios sets the boundary automatically, so callers must not
+ * set a Content-Type header. Progress is reported as a 0–1 fraction.
+ */
+export async function apiUpload<T>(
+  url: string,
+  body: FormData,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  const response = await apiClient.post<T>(url, body, config);
+  return response.data;
+}
+
+/** Multipart replacement (PUT) used when swapping a document's content. */
+export async function apiUploadPut<T>(
+  url: string,
+  body: FormData,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  const response = await apiClient.put<T>(url, body, config);
+  return response.data;
+}
+
+/**
+ * Authenticated binary fetch used for secure previews and downloads. Blobs are
+ * turned into short-lived object URLs by the caller and never persisted.
+ */
+export async function apiGetBlob(url: string, config?: AxiosRequestConfig): Promise<Blob> {
+  const response = await apiClient.get<Blob>(url, { ...config, responseType: "blob" });
+  return response.data;
+}

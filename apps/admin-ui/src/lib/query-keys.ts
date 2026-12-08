@@ -21,4 +21,20 @@ export const queryKeys = {
     list: (params: unknown) => ["permissions", "list", params] as const,
     registry: ["permissions", "registry"] as const,
   },
+  documents: {
+    all: ["documents"] as const,
+    list: (params: unknown) => ["documents", "list", params] as const,
+    detail: (id: string) => ["documents", "detail", id] as const,
+    versions: (id: string) => ["documents", id, "versions"] as const,
+    access: (id: string) => ["documents", id, "access"] as const,
+    audit: (id: string, params: unknown) => ["documents", id, "audit", params] as const,
+    candidates: (search: string) => ["documents", "access-candidates", search] as const,
+    stats: ["documents", "stats"] as const,
+    health: ["documents", "health"] as const,
+  },
+  documentCategories: {
+    all: ["document-categories"] as const,
+    list: (params: unknown) => ["document-categories", "list", params] as const,
+    options: ["document-categories", "options"] as const,
+  },
 };

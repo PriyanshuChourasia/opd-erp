@@ -35,6 +35,16 @@ class PermissionSeeder extends Seeder
             // User roles module
             ['name' => 'users.roles.view', 'display_name' => 'View User Roles', 'description' => 'View roles assigned to users', 'resource' => 'users', 'action' => 'roles.view'],
             ['name' => 'users.roles.sync', 'display_name' => 'Sync User Roles', 'description' => 'Assign and remove roles from users', 'resource' => 'users', 'action' => 'roles.sync'],
+
+            // Documents module
+            ['name' => 'documents.view', 'display_name' => 'View Documents', 'description' => 'List and inspect document metadata', 'resource' => 'documents', 'action' => 'view'],
+            ['name' => 'documents.upload', 'display_name' => 'Upload Documents', 'description' => 'Upload new documents and images', 'resource' => 'documents', 'action' => 'upload'],
+            ['name' => 'documents.update', 'display_name' => 'Update Documents', 'description' => 'Edit document metadata and replace content', 'resource' => 'documents', 'action' => 'update'],
+            ['name' => 'documents.delete', 'display_name' => 'Delete Documents', 'description' => 'Delete and restore documents', 'resource' => 'documents', 'action' => 'delete'],
+            ['name' => 'documents.download', 'display_name' => 'Download Documents', 'description' => 'Download and preview document content', 'resource' => 'documents', 'action' => 'download'],
+            ['name' => 'documents.manage_categories', 'display_name' => 'Manage Document Categories', 'description' => 'Create, edit and deactivate document categories', 'resource' => 'documents', 'action' => 'manage_categories'],
+            ['name' => 'documents.manage_storage', 'display_name' => 'Manage Document Storage', 'description' => 'View storage statistics and health information', 'resource' => 'documents', 'action' => 'manage_storage'],
+            ['name' => 'documents.view_audit', 'display_name' => 'View Document Audit', 'description' => 'Read document access audit records', 'resource' => 'documents', 'action' => 'view_audit'],
         ];
 
         foreach ($permissions as $perm) {
